@@ -1,0 +1,194 @@
+{% for req in all_requests %}
+<!-- Request Detail Modal -->
+<div class="modal fade" id="requestDetailModal{{ req.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold">Request <span style="color: #c5a07c;">#{{ req.id }}</span> Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-4">
+                    <div class="col-12 text-center mb-2">
+                        {% if req.is_paid %}
+                            <span class="badge bg-success-subtle text-success p-2 px-3 rounded-pill">
+                                <i class="bi bi-check-circle-fill me-1"></i> Transaction Paid
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning p-2 px-3 rounded-pill">
+                                <i class="bi bi-clock-history me-1"></i> Payment Pending
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                            <div class="bg-white rounded-circle p-2 shadow-sm">
+                                <i class="bi bi-person-circle fs-4 text-admin-sidebar"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ req.customer.username|capfirst }}</h6>
+                                <p class="mb-0 text-muted small">{{ req.customer.email|default:"No email provided" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <p class="small text-muted fw-bold mb-1 uppercase" style="font-size: 10px; letter-spacing: 0.5px;">SCRAP ITEMS</p>
+                        <div class="table-responsive bg-light rounded-4 overflow-hidden border">
+                            <table class="table table-sm table-borderless mb-0">
+                                <thead class="bg-secondary bg-opacity-10">
+                                    <tr>
+                                        <th class="ps-3 small">Type</th>
+                                        <th class="small">Weight</th>
+                                        <th class="text-end pe-3 small">Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% with items=req.items.all %}
+                                        {% if items %}
+                                            {% for item in items %}
+                                            <tr>
+                                                <td class="ps-3">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        {% if item.image %}
+                                                            <a href="{{ item.image.url }}" target="_blank"><img src="{{ item.image.url }}" class="rounded" style="width: 25px; height: 25px; object-fit: cover;"></a>
+                                                        {% endif %}
+                                                        <span class="fw-bold">{{ item.category.name }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>{{ item.weight }} kg {% if req.weight_verified %}<small class="text-success fw-bold">(Verified)</small>{% endif %}</td>
+                                                <td class="text-end pe-3">₹{{ item.subtotal|floatformat:2 }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td class="ps-3">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        {% if req.image %}
+                                                            <a href="{{ req.image.url }}" target="_blank"><img src="{{ req.image.url }}" class="rounded" style="width: 25px; height: 25px; object-fit: cover;"></a>
+                                                        {% endif %}
+                                                        <span class="fw-bold">{{ req.category.name }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>{{ req.weight }} kg</td>
+                                                <td class="text-end pe-3">₹{{ req.total_price|floatformat:2 }}</td>
+                                            </tr>
+                                        {% endif %}
+                                    {% endwith %}
+                                </tbody>
+                                <tfoot class="border-top">
+                                    <tr>
+                                        <td colspan="2" class="ps-3 fw-bold">TOTAL ESTIMATED</td>
+                                        <td class="text-end pe-3 fw-bold text-success">₹{{ req.total_price|floatformat:2 }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <p class="small text-muted fw-bold mb-1 uppercase" style="font-size: 10px; letter-spacing: 0.5px;">PICKUP ADDRESS</p>
+                        <div class="p-3 bg-light rounded-3 border-start border-4 border-admin-tan">
+                            <i class="bi bi-geo-alt-fill text-danger me-2"></i> {{ req.address }}
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <p class="small text-muted fw-bold mb-1 uppercase" style="font-size: 10px; letter-spacing: 0.5px;">PICKUP COORDINATION</p>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="bg-light p-2 rounded text-center">
+                                    <small class="d-block text-muted">Date</small>
+                                    <span class="fw-bold small">{{ req.pickup_date|date:"M d, Y"|default:"Not set" }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-light p-2 rounded text-center">
+                                    <small class="d-block text-muted">Slot</small>
+                                    <span class="fw-bold small">{{ req.get_preferred_time_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if req.image %}
+                    <div class="col-12">
+                        <p class="small text-muted fw-bold mb-1 uppercase" style="font-size: 10px; letter-spacing: 0.5px;">SCRAP PHOTO</p>
+                        <img src="{{ req.image.url }}" alt="Scrap Photo" class="img-fluid rounded-4 border w-100 shadow-sm" style="max-height: 200px; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-4">
+                {% if req.is_paid %}
+                    <a href="{% url 'view_invoice' req.id %}" target="_blank" class="btn btn-outline-primary w-100 p-3 fw-bold rounded-pill">
+                        <i class="bi bi-file-earmark-text me-2"></i>View Bill
+                    </a>
+                {% elif req.status == 'completed' %}
+                    <button class="btn btn-green w-100 p-3 fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#payModal{{ req.pk }}" data-bs-dismiss="modal">
+                        Proceed to Payment
+                    </button>
+                {% endif %}
+                <button type="button" class="btn btn-light w-100 p-3 rounded-pill mt-2" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Payment Modal -->
+<div class="modal fade" id="payModal{{ req.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-5 shadow-lg overflow-hidden">
+            <div class="modal-header border-0 bg-success text-white p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-shield-check me-2"></i>Payment Verification</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <small class="text-muted text-uppercase fw-bold" style="letter-spacing: 1px;">Amount to Pay</small>
+                    <h1 class="display-5 fw-bold text-success mb-1">₹{{ req.total_price|floatformat:2 }}</h1>
+                </div>
+
+                {% if req.customer.profile.upi_id %}
+                <div class="qr-container p-3 bg-white border border-2 border-success border-opacity-25 rounded-5 d-inline-block mb-4 shadow-sm">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa={{ req.customer.profile.upi_id }}%26pn={{ req.customer.username|urlencode }}%26am={{ req.total_price|floatformat:2 }}%26cu=INR"
+                        alt="UPI Payment QR" class="img-fluid" style="width: 200px; height: 200px;">
+                </div>
+                <div class="p-3 bg-light rounded-4 mb-4">
+                    <p class="mb-1 small text-muted text-uppercase fw-bold">Transfer To</p>
+                    <p class="mb-0 fw-bold text-admin-sidebar"><i class="bi bi-bank me-2"></i>{{ req.customer.profile.upi_id }}</p>
+                </div>
+                {% else %}
+                <div class="p-4 bg-warning-subtle text-warning-emphasis rounded-4 mb-4 text-start">
+                    <div class="d-flex gap-3 align-items-start">
+                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        <div>
+                            <p class="fw-bold mb-1">Manual Payout Required</p>
+                            <p class="small mb-0">The customer hasn't provided a UPI ID. Please contact them or use their bank details if provided.</p>
+                        </div>
+                    </div>
+                </div>
+                {% if req.customer.profile.bank_details %}
+                <div class="p-3 bg-light rounded-4 mb-4 text-start">
+                    <small class="text-muted text-uppercase fw-bold d-block mb-2">Bank Details:</small>
+                    <p class="small mb-0 whitespace-pre-wrap">{{ req.customer.profile.bank_details }}</p>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                <p class="text-muted small">Scan this QR with any UPI app (GPay, PhonePe, Paytm) to transfer the amount.</p>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <form action="{% url 'admin_pay_user' req.pk %}" method="POST" class="w-100">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success w-100 p-3 fs-6 rounded-pill fw-bold shadow">
+                        <i class="bi bi-check2-circle me-2"></i>I have completed this payment
+                    </button>
+                    <button type="button" class="btn btn-light w-100 p-2 rounded-pill mt-2 small" data-bs-dismiss="modal">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}

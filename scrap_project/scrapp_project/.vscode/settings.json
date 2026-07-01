@@ -1,0 +1,10 @@
+{
+    "python.defaultInterpreterPath": "c:\\Users\\Jordy\\thresia\\scrap_project\\scrapp_project\\venv\\Scripts\\python.exe",
+    "python.analysis.extraPaths": [
+        "c:\\Users\\Jordy\\thresia\\scrap_project\\scrapp_project"
+    ],
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "none"
+    },
+    "python.languageServer": "Pylance"
+}

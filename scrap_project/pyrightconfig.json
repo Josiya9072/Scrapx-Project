@@ -1,0 +1,6 @@
+{
+    "venvPath": "scrapp_project",
+    "venv": "venv",
+    "reportMissingImports": false,
+    "typeCheckingMode": "off"
+}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - SCRAPP</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+    
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-scrapp sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-scrapp" href="/">
+                ScrapMarket
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="#features">About</a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="/logout/">LogOut</a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar-scrapp">
+            <div class="sidebar-user">
+                <h4>Admin</h4>
+                <small style="opacity:0.7; font-size:0.75rem;">
+                    System Admin
+                    
+                </small>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item">
+                    <a href="/dashboard/"
+                        class="sidebar-link ">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+
+                
+                <li class="sidebar-item">
+                    <a href="/management/users/"
+                        class="sidebar-link ">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/management/requests/"
+                        class="sidebar-link ">
+                        <i class="bi bi-list-task me-2"></i>All Requests
+                    </a>
+                </li>
+                
+
+                <li class="sidebar-item">
+                    <a href="/profile/"
+                        class="sidebar-link ">
+                        <i class="bi bi-person me-2"></i>Profile
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/logout/" class="sidebar-link text-danger">
+                        <i class="bi bi-box-arrow-left me-2"></i>Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+
+            
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                <div class="bg-primary rounded-circle p-2 me-3">
+                    <i class="bi bi-person text-white fs-4"></i>
+                </div>
+                <h4 class="mb-0 fw-bold">My Profile</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row mb-5 pb-4 border-bottom">
+                    <div class="col-md-6 mb-3 mb-md-0 text-center text-md-start">
+                        <p class="text-muted small mb-1">Username</p>
+                        <h5 class="fw-bold">admin</h5>
+                    </div>
+                    <div class="col-md-6 text-center text-md-start">
+                        <p class="text-muted small mb-1">Email</p>
+                        <h5 class="fw-bold">admin@example.com</h5>
+                        <p class="text-muted small mb-1 mt-3">Account Role</p>
+                        <span class="badge bg-primary px-3 py-2 text-uppercase">admin</span>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="7r4Un2O5oZT1fFH0UjqSQ2Ov4D7iNexLH36QVIDq0XwcwScS7cFJMyFu6Sk6ObKF">
+                    <h5 class="fw-bold mb-4">Contact & Location Info</h5>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Phone</label>
+                        <input type="text" name="phone" class="form-control form-control-scrapp" placeholder="Phone Number" maxlength="15" id="id_phone">
+                        
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Address</label>
+                        <textarea name="address" cols="40" rows="3" class="form-control form-control-scrapp" placeholder="Full Address" id="id_address">
+</textarea>
+                        
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">City</label>
+                        <input type="text" name="city" class="form-control form-control-scrapp" placeholder="City" maxlength="100" id="id_city">
+                        
+                    </div>
+                    
+                    <div class="text-center text-md-start">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">Update Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </main>
+    </div>
+    
+
+    <!-- Chatbot Floating Widget -->
+    <div id="chatbot-widget" class="chatbot-hidden">
+        <div id="chatbot-header">
+            <span><i class="bi bi-robot me-2"></i>ScrapBot</span>
+            <button id="chatbot-close"><i class="bi bi-x"></i></button>
+        </div>
+        <div id="chatbot-messages">
+            <div class="bot-message">Hi! I'm ScrapBot 🤖. How can I help you? Try asking about prices!</div>
+        </div>
+        <div id="chatbot-input">
+            <input type="text" id="user-input" placeholder="Type a message...">
+            <button id="send-btn"><i class="bi bi-send"></i></button>
+        </div>
+    </div>
+
+    <button id="chatbot-toggle">
+        <i class="bi bi-chat-dots-fill"></i>
+    </button>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/script.js"></script>
+
+    <script>
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWidget = document.getElementById('chatbot-widget');
+        const chatbotClose = document.getElementById('chatbot-close');
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const messagesDiv = document.getElementById('chatbot-messages');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWidget.classList.toggle('chatbot-hidden');
+            if (!chatbotWidget.classList.contains('chatbot-hidden')) {
+                userInput.focus();
+            }
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWidget.classList.add('chatbot-hidden');
+        });
+
+        const appendMessage = (message, type) => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = type === 'user' ? 'user-message' : 'bot-message';
+            msgDiv.textContent = message;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
+
+        const handleSend = async () => {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            appendMessage(message, 'user');
+            userInput.value = '';
+
+            try {
+                const response = await fetch('/api/chatbot/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                appendMessage(data.message, 'bot');
+            } catch (error) {
+                appendMessage("Sorry, I'm having trouble connecting right now 🔌.", 'bot');
+            }
+        };
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    </script>
+    
+</body>
+
+</html>

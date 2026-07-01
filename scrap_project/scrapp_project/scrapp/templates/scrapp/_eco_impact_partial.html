@@ -1,0 +1,105 @@
+<div class="eco-hero">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-3">Small Steps, <span class="eco-accent">Big Impact</span></h1>
+        <p class="lead opacity-75">Every kilogram you recycle protects Kerala's natural beauty.</p>
+
+        <div class="row mt-5 g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="stat-ring">
+                    <span class="fs-2 fw-bold">{{ total_weight }}</span>
+                    <small class="opacity-75">KG RECYCLED</small>
+                </div>
+                <p class="mb-0 fw-bold">System Wide Weight</p>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-ring" style="border-top-color: var(--accent-tan);">
+                    <span class="fs-2 fw-bold text-accent-tan">{{ total_co2 }}</span>
+                    <small class="opacity-75">KG CO₂ SAVED</small>
+                </div>
+                <p class="mb-0 fw-bold">Total Carbon Offset</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5 pt-5 mb-5">
+    <div class="row g-4">
+        <!-- Personal Contribution -->
+        <div class="col-lg-7">
+            <h3 class="section-title">Your Green Legacy</h3>
+            <div class="impact-card">
+                {% if user.is_authenticated %}
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center border-end">
+                        <span class="text-muted small text-uppercase fw-bold">My Green Score</span>
+                        <div class="green-score-value my-3">{{ green_score }}</div>
+                        <p class="text-muted">Based on your recycling consistency and volume.</p>
+                    </div>
+                    <div class="col-md-6 ps-md-5">
+                        <div class="badge-container">
+                            <i class="bi bi-patch-check-fill badge-icon"></i>
+                            <h4 class="fw-bold mb-1">{{ badge }}</h4>
+                            <p class="small text-muted mb-0">Verified Eco-Friend</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5 g-4 text-center">
+                    <div class="col-6">
+                        <h2 class="fw-bold mb-0">{{ user_weight }}kg</h2>
+                        <small class="text-muted">Personal Recycled</small>
+                    </div>
+                    <div class="col-6">
+                        <h2 class="fw-bold mb-0 eco-accent">{{ user_co2 }}kg</h2>
+                        <small class="text-muted">CO₂ Prevented</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-person-lock fs-1 text-muted mb-3 d-block"></i>
+                    <h4>Login to see your impact</h4>
+                    <p class="text-muted">Track your personal contributions and earn green badges!</p>
+                    <a href="{% url 'login' %}" class="btn btn-scrapp mt-3">Join the Movement</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <h3 class="section-title mt-5">Impact by Material</h3>
+            <div class="impact-card mt-4">
+                <div class="chart-container">
+                    <canvas id="impactChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Awareness & Tips -->
+        <div class="col-lg-5">
+            <h3 class="section-title">Recycling Awareness</h3>
+            <div class="awareness-card">
+                <h5 class="fw-bold mb-2"><i class="bi bi-info-circle-fill eco-accent me-2"></i>Why Recyle Metal?</h5>
+                <p class="small mb-0 text-muted">Recycling aluminum saves 95% of the energy needed to make it from raw
+                    materials. Iron recycling prevents 1.5 tons of CO2 for every ton recycled.</p>
+            </div>
+
+            <div class="awareness-card">
+                <h5 class="fw-bold mb-2"><i class="bi bi-info-circle-fill eco-accent me-2"></i>Plastic Facts</h5>
+                <p class="small mb-0 text-muted">A single plastic bottle can take 450 years to decompose. Recycling one
+                    ton of plastic saves roughly 5,774 kWh of energy.</p>
+            </div>
+
+            <div class="awareness-card">
+                <h5 class="fw-bold mb-2"><i class="bi bi-info-circle-fill eco-accent me-2"></i>The E-Waste Crisis</h5>
+                <p class="small mb-0 text-muted">E-waste contains valuable metals like gold and silver, but also toxic
+                    lead and mercury. Professional recycling ensures safe recovery.</p>
+            </div>
+
+            <div class="impact-card mt-4" style="background: var(--primary-brown); color: white;">
+                <h4 class="fw-bold mb-3">Green Tip of the Day</h4>
+                <p class="opacity-75">"Rinse your plastic containers before recycling. Contaminated materials often end
+                    up in landfills because they damage the recycling stream."</p>
+                <a href="{% url 'create_request' %}" class="btn btn-scrapp w-100 mt-2">Start
+                    Recycling Today</a>
+            </div>
+        </div>
+    </div>
+</div>

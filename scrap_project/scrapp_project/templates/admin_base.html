@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% block admin_title %}Admin - ScrapMarket{% endblock %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard_modern.css' %}?v=1">
+<style>
+    /* Override base navbar and sidebar when in modern admin mode */
+    .navbar, .sidebar-scrapp { display: none !important; }
+    .main-content { padding: 0 !important; background: transparent !important; }
+    body { background-color: #f8f7f5 !important; }
+</style>
+{% block admin_extra_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard-body">
+    <!-- Top Header (Persistent) -->
+    <header class="admin-header">
+        <div class="header-left">
+            <i class="bi bi-list fs-4"></i>
+            <span>ScrapMarket</span>
+        </div>
+        <div class="header-actions">
+            <nav class="header-nav-links d-none d-lg-flex">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="#">About</a>
+            </nav>
+            <div class="dropdown">
+                <div class="notif-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_count > 0 %}
+                    <span class="notif-badge">{{ unread_count }}</span>
+                    {% endif %}
+                </div>
+                <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu">
+                    <div class="px-3 pb-2 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-admin-sidebar">Notifications</span>
+                        {% if unread_count > 0 %}
+                        <span class="badge bg-tan-light text-admin-tan rounded-pill">{{ unread_count }} New</span>
+                        {% endif %}
+                    </div>
+                    <div style="max-height: 350px; overflow-y: auto;">
+                        {% for notif in unread_notifications %}
+                        <a href="{% url 'mark_notification_read' notif.pk %}?next={{ notif.link|default:'admin_dashboard' }}" 
+                           class="notif-item d-block text-decoration-none">
+                            <div class="notif-title">{{ notif.title }}</div>
+                            <div class="notif-msg">{{ notif.message|truncatechars:80 }}</div>
+                            <div class="notif-time">{{ notif.created_at|timesince }} ago</div>
+                        </a>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-bell-slash mb-2 fs-3 opacity-25"></i>
+                            <p class="small mb-0">No new notifications</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if unread_count > 0 %}
+                    <div class="p-2 border-top text-center">
+                        <a href="{% url 'mark_all_notifications_read' %}?next=admin_dashboard" class="small text-admin-tan fw-bold text-decoration-none">Mark all as read</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="text-white text-decoration-none fw-bold small ms-2">LogOut</a>
+        </div>
+    </header>
+
+    <!-- Modern Sidebar (Circular Icons Only) -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <ul class="sidebar-menu mt-3">
+            <li class="menu-item">
+                <a href="{% url 'admin_dashboard' %}" class="menu-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" title="Dashboard">
+                    <i class="bi bi-grid-fill"></i>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'admin_requests' %}" class="menu-link {% if request.resolver_match.url_name == 'admin_requests' %}active{% endif %}" title="Requests">
+                    <i class="bi bi-stack"></i>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'admin_users' %}" class="menu-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}" title="Users">
+                    <i class="bi bi-people-fill"></i>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'admin_dashboard' %}#categories" class="menu-link" title="Categories">
+                    <i class="bi bi-tag-fill"></i>
+                </a>
+            </li>
+
+            <li class="menu-item">
+                <a href="{% url 'admin_reports' %}" class="menu-link {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}" title="Reports">
+                    <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'profile' %}" class="menu-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" title="Profile">
+                    <i class="bi bi-person-circle"></i>
+                </a>
+            </li>
+            <li class="menu-item mt-auto">
+                <a href="{% url 'logout' %}" class="menu-link text-danger" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <div class="admin-main-wrapper" id="mainWrapper">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Scroll reveal logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-up');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-up').forEach(el => observer.observe(el));
+    });
+</script>
+{% block admin_extra_js %}{% endblock %}
+{% endblock %}

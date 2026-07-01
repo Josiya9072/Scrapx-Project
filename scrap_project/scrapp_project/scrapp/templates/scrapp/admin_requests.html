@@ -1,0 +1,219 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block admin_title %}Request Management - ScrapMarket{% endblock %}
+
+{% block admin_content %}
+<div class="mb-5 mt-4 d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold h2">Request <span style="color: #c5a07c;">Management</span></h1>
+        <p class="text-muted mb-0">{{ total }} request(s) found. Full control over all scrap requests.</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn-green text-decoration-none" style="background: rgba(45, 30, 24, 0.05); color: var(--admin-sidebar); border: 1px solid var(--admin-sidebar);">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Status Filter Tabs -->
+<div class="mb-5 d-flex gap-2 flex-wrap">
+    <a href="{% url 'admin_requests' %}"
+        class="badge rounded-pill p-3 px-4 text-decoration-none {% if not status_filter %}bg-admin-sidebar text-white{% else %}bg-white text-muted shadow-sm{% endif %}">
+        All
+    </a>
+    <a href="{% url 'admin_requests' %}?status=pending"
+        class="badge rounded-pill p-3 px-4 text-decoration-none {% if status_filter == 'pending' %}bg-warning text-dark{% else %}bg-white text-muted shadow-sm{% endif %}">
+        Pending
+    </a>
+    <a href="{% url 'admin_requests' %}?status=accepted"
+        class="badge rounded-pill p-3 px-4 text-decoration-none {% if status_filter == 'accepted' %}bg-info text-dark{% else %}bg-white text-muted shadow-sm{% endif %}">
+        Accepted
+    </a>
+    <a href="{% url 'admin_requests' %}?status=completed"
+        class="badge rounded-pill p-3 px-4 text-decoration-none {% if status_filter == 'completed' %}bg-success text-white{% else %}bg-white text-muted shadow-sm{% endif %}">
+        Completed
+    </a>
+    <a href="{% url 'admin_requests' %}?status=unpaid"
+        class="badge rounded-pill p-3 px-4 text-decoration-none {% if status_filter == 'unpaid' %}bg-danger text-white{% else %}bg-white text-muted shadow-sm{% endif %}">
+        Unpaid
+    </a>
+</div>
+
+<!-- Requests Table Area -->
+<div class="table-section animate-up">
+    <div class="table-responsive">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Customer</th>
+                    <th>Category</th>
+                    <th>Weight</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Collector</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in all_requests %}
+                <tr>
+                    <td><span class="fw-bold text-muted">#{{ req.id }}</span></td>
+                    <td>
+                        <div class="customer-cell">
+                            <div class="customer-info">
+                                <span class="d-block fw-bold text-admin-sidebar">{{ req.customer.username }}</span>
+                                <small class="text-muted">{{ req.customer.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                             {% with items=req.items.all %}
+                                {% if items %}
+                                    {% if items.first.image %}
+                                        <a href="{{ items.first.image.url }}" target="_blank">
+                                            <img src="{{ items.first.image.url }}" alt="Scrap" class="rounded"
+                                                style="width: 40px; height: 40px; object-fit: cover;">
+                                        </a>
+                                    {% else %}
+                                        <div class="bg-light rounded p-2"><i class="bi bi-recycle text-muted"></i></div>
+                                    {% endif %}
+                                    <span class="fw-bold">
+                                        {% for item in items|slice:":2" %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                        {% if items.count > 2 %}...{% endif %}
+                                    </span>
+                                {% else %}
+                                    {% if req.image %}
+                                        <a href="{{ req.image.url }}" target="_blank">
+                                            <img src="{{ req.image.url }}" alt="Scrap" class="rounded"
+                                                style="width: 40px; height: 40px; object-fit: cover;">
+                                        </a>
+                                    {% else %}
+                                        <div class="bg-light rounded p-2"><i class="bi bi-recycle text-muted"></i></div>
+                                    {% endif %}
+                                    <span class="fw-bold">{{ req.category.name }}</span>
+                                {% endif %}
+                             {% endwith %}
+                        </div>
+                    </td>
+                    <td><span class="fw-semibold">{{ req.total_weight }} kg</span></td>
+                    <td>
+                        <div class="d-flex flex-column">
+                            <small class="fw-bold">{% if req.pickup_date %}{{ req.pickup_date|date:"M d, Y" }}{% else %}Anytime{% endif %}</small>
+                            <small class="text-muted">{{ req.get_preferred_time_display }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge 
+                            {% if req.status == 'pending' %}status-pending
+                            {% elif req.status == 'accepted' %}status-accepted
+                            {% else %}status-completed{% endif %}">
+                            {{ req.status|capfirst }}
+                        </span>
+                        {% if req.weight_verified %}
+                        <div class="mt-1"><span class="badge bg-success-subtle text-success small border-0" style="font-size: 9px;"><i class="bi bi-patch-check-fill me-1"></i> Verified Weight</span></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if req.status == 'completed' %}
+                            {% if req.is_paid %}
+                                <span class="status-badge status-paid"><i class="bi bi-check-circle me-1"></i> Paid</span>
+                                <div class="small text-muted mt-1">₹{{ req.total_price|floatformat:2 }}</div>
+                            {% else %}
+                                <span class="status-badge bg-danger text-white mb-2">Unpaid</span>
+                                <div class="p-2 border rounded-4 bg-light mb-2" style="min-width: 150px; font-size: 0.8rem;">
+                                    <small class="d-block fw-bold text-dark mb-1">Details:</small>
+                                    {% if req.customer.profile.upi_id %}
+                                        <div class="text-primary mb-1"><i class="bi bi-person-fill"></i> {{ req.customer.profile.upi_id }}</div>
+                                    {% endif %}
+                                    {% if not req.customer.profile.upi_id and not req.customer.profile.bank_details %}
+                                        <div class="text-danger small">No info provided</div>
+                                    {% endif %}
+                                </div>
+                                <button class="btn btn-sm btn-green w-100 fw-bold rounded-3" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#payModal{{ req.pk }}">
+                                    Scan & Pay ₹{{ req.total_price|floatformat:2 }}
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">---</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if req.assigned_collector %}
+                            <span class="fw-bold">{{ req.assigned_collector.username }}</span>
+                        {% else %}
+                            <span class="text-muted small">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn-action-more" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-3" style="min-width: 220px;">
+                                <li><h6 class="dropdown-header small text-uppercase fw-bold text-muted">Management</h6></li>
+                                <li><button class="dropdown-item rounded-3" data-bs-toggle="modal" data-bs-target="#requestDetailModal{{ req.pk }}"><i class="bi bi-eye me-2"></i> View Details</button></li>
+                                {% if req.is_paid %}
+                                <li><a class="dropdown-item rounded-3 text-primary" href="{% url 'view_invoice' req.pk %}" target="_blank"><i class="bi bi-file-earmark-text me-2"></i> View Bill</a></li>
+                                {% endif %}
+                                
+                                <li class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header small text-uppercase fw-bold text-muted">Assign Collector</h6></li>
+                                <li>
+                                    <form action="{% url 'assign_request' req.pk %}" method="POST" class="px-3 py-2">
+                                        {% csrf_token %}
+                                        <div class="d-flex gap-2">
+                                            <select name="collector" class="form-select border-0 bg-light rounded-3 small" style="font-size: 0.75rem;" required>
+                                                <option value="" disabled selected>Choose</option>
+                                                {% for collector in collectors %}
+                                                <option value="{{ collector.id }}" {% if req.assigned_collector == collector %}selected{% endif %}>{{ collector.username }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-green px-2"><i class="bi bi-check2"></i></button>
+                                        </div>
+                                    </form>
+                                </li>
+
+                                <li class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header small text-uppercase fw-bold text-muted">Status Actions</h6></li>
+                                {% if req.status != 'completed' %}
+                                <li>
+                                    <form action="{% url 'admin_override_status' req.pk %}" method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="status" value="completed">
+                                        <button type="submit" class="dropdown-item rounded-3 text-success"><i class="bi bi-check2-all me-2"></i> Mark Completed</button>
+                                    </form>
+                                </li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item rounded-3" target="_blank" 
+                                       href="https://www.google.com/maps/search/?api=1&query={{ req.address|urlencode }}{% if req.latitude and req.longitude %}&center={{ req.latitude }},{{ req.longitude }}{% endif %}">
+                                       <i class="bi bi-geo-alt me-2"></i> View Map
+                                    </a>
+                                </li>
+                                {% if req.status == 'completed' and not req.is_paid %}
+                                <li>
+                                    <button class="dropdown-item rounded-3 text-warning" data-bs-toggle="modal" data-bs-target="#payModal{{ req.pk }}">
+                                        <i class="bi bi-qr-code-scan me-2"></i> Scan & Pay
+                                    </button>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center py-5 text-muted">No requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_extra_js %}
+    {% include "scrapp/includes/_admin_req_modals.html" %}
+{% endblock %}

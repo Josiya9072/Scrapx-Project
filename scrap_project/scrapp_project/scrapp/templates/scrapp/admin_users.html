@@ -1,0 +1,146 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block admin_title %}User Management - ScrapMarket{% endblock %}
+
+{% block admin_content %}
+<div class="mb-5 mt-4 d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold h2">User <span style="color: #c5a07c;">Management</span></h1>
+        <p class="text-muted mb-0">View and manage all registers on the platform.</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn-green text-decoration-none" style="background: rgba(45, 30, 24, 0.05); color: var(--admin-sidebar); border: 1px solid var(--admin-sidebar);">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Stats Area -->
+<div class="admin-stats-grid mb-5">
+    <div class="stat-card-v2 animate-up">
+        <div class="stat-icon-box bg-blue-light"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-info">
+            <p>Total Customers</p>
+            <h3>{{ total_customers }}</h3>
+        </div>
+    </div>
+    <div class="stat-card-v2 animate-up" style="animation-delay: 0.1s;">
+        <div class="stat-icon-box bg-green-light"><i class="bi bi-truck"></i></div>
+        <div class="stat-info">
+            <p>Total Collectors</p>
+            <h3>{{ total_collectors }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Customers -->
+<div class="table-section mb-5 animate-up">
+    <div class="section-header">
+        <h2>Registered Customers</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City/Location</th>
+                    <th>Joined date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in customers %}
+                <tr>
+                    <td><span class="fw-bold">{{ profile.user.username }}</span></td>
+                    <td><span class="text-muted small">{{ profile.user.email|default:"-" }}</span></td>
+                    <td>{{ profile.phone|default:"-" }}</td>
+                    <td>{{ profile.city|default:"-" }}</td>
+                    <td><small class="text-muted">{{ profile.created_at|date:"M d, Y" }}</small></td>
+                    <td>
+                        <span class="status-badge {% if profile.is_approved %}status-completed{% else %}status-pending{% endif %}">
+                            {% if profile.is_approved %}Approved{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                             {% if not profile.is_approved %}
+                            <form action="{% url 'admin_approve_user' profile.pk %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-green px-3 rounded-pill">Approve</button>
+                            </form>
+                            {% endif %}
+                            <form action="{% url 'admin_delete_user' profile.pk %}" method="POST" onsubmit="return confirm('Delete user {{ profile.user.username }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">No customers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Section: Collectors -->
+<div class="table-section animate-up" style="animation-delay: 0.2s;">
+    <div class="section-header">
+        <h2>Registered Collectors</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Phone</th>
+                    <th>Vehicle Type</th>
+                    <th>Service Area</th>
+                    <th>Joined date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in collectors %}
+                <tr>
+                    <td><span class="fw-bold">{{ profile.user.username }}</span></td>
+                    <td>{{ profile.phone|default:"-" }}</td>
+                    <td><span class="badge bg-light text-dark rounded-pill px-3">{{ profile.vehicle_type|default:"-"|title }}</span></td>
+                    <td><span class="badge bg-light text-dark rounded-pill px-3">{{ profile.service_area|default:"-"|title }}</span></td>
+                    <td><small class="text-muted">{{ profile.created_at|date:"M d, Y" }}</small></td>
+                    <td>
+                        <span class="status-badge {% if profile.is_approved %}status-completed{% else %}status-pending{% endif %}">
+                            {% if profile.is_approved %}Approved{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            {% if not profile.is_approved %}
+                            <form action="{% url 'admin_approve_user' profile.pk %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-green px-3 rounded-pill">Approve</button>
+                            </form>
+                            {% endif %}
+                             <form action="{% url 'admin_delete_user' profile.pk %}" method="POST" onsubmit="return confirm('Delete collector {{ profile.user.username }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">No collectors found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

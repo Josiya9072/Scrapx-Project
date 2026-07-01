@@ -1,0 +1,391 @@
+<style>
+    :root {
+        --brown-dark: #2d1e18;
+        --tan-primary: #c5a07c;
+        --tan-light: #f4ece6;
+        --green-eco: #4CAF50;
+    }
+    
+    .prices-hero {
+        padding: 4rem 0 2rem;
+    }
+    
+    .live-badge {
+        background: rgba(197, 160, 124, 0.1);
+        color: var(--tan-primary);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .price-card-main {
+        background: white;
+        border-radius: 28px;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        padding: 2.5rem;
+        height: 100%;
+    }
+    
+    .top-rate-box {
+        background: var(--brown-dark);
+        border-radius: 24px;
+        padding: 2.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .top-rate-box:hover {
+        transform: translateY(-5px);
+    }
+    
+    .top-rate-box::after {
+        content: '\F586'; /* bi-star-fill */
+        font-family: 'bootstrap-icons';
+        position: absolute;
+        right: -20px;
+        top: -20px;
+        font-size: 8rem;
+        opacity: 0.05;
+        transform: rotate(15deg);
+    }
+    
+    .category-item {
+        display: flex;
+        align-items: center;
+        padding: 1.5rem;
+        background: #fdfdfd;
+        border-radius: 20px;
+        margin-bottom: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0,0,0,0.03);
+        cursor: pointer;
+    }
+    
+    .category-item:hover {
+        background: white;
+        border-color: var(--tan-primary);
+        transform: scale(1.02) translateX(10px);
+        box-shadow: 0 15px 30px rgba(197, 160, 124, 0.1);
+    }
+    
+    .cat-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        background: var(--tan-light);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: var(--tan-primary);
+        transition: all 0.3s ease;
+    }
+    
+    .category-item:hover .cat-icon-wrapper {
+        background: var(--tan-primary);
+        color: white;
+        transform: rotate(-5deg);
+    }
+    
+    .calc-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2.5rem;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 100px;
+    }
+    
+    .custom-input-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-input-group label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        color: var(--brown-dark);
+        opacity: 0.6;
+    }
+    
+    .calc-select, .calc-weight-input {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border-radius: 15px;
+        border: 1px solid #eee;
+        background: #f9f9f9;
+        font-weight: 600;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+    
+    .calc-select:focus, .calc-weight-input:focus {
+        border-color: var(--tan-primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(197, 160, 124, 0.1);
+    }
+    
+    .earnings-display {
+        background: var(--brown-dark);
+        color: white;
+        padding: 2rem;
+        border-radius: 24px;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .eco-impact-box {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 1.25rem;
+        border-radius: 18px;
+        display: flex;
+        gap: 12px;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    /* Modal Styling */
+    .modal-content {
+        border-radius: 30px;
+        border: none;
+        overflow: hidden;
+    }
+    
+    .modal-header {
+        background: var(--tan-light);
+        border: none;
+        padding: 2rem;
+    }
+    
+    .modal-body {
+        padding: 2.5rem;
+    }
+    
+    .detail-section {
+        margin-bottom: 2rem;
+    }
+    
+    .detail-section h6 {
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        color: var(--tan-primary);
+        margin-bottom: 1rem;
+    }
+    
+    .benefit-tag {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="prices-hero">
+    <div class="container">
+        <div class="live-badge mb-3">
+            <span class="spinner-grow spinner-grow-sm text-tan" role="status" style="width: 8px; height: 8px;"></span>
+            LIVE MARKET RATES
+        </div>
+        <h1 class="fw-bold display-5 mb-2">Modern Scrap <span style="color: var(--tan-primary);">Categories</span></h1>
+        <p class="text-muted">Click on a category to view recycling details and environmental impact.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Market Rates List -->
+        <div class="col-lg-8 pe-lg-5">
+            <div class="price-card-main">
+                <h4 class="fw-bold mb-4">Highest Paying Materials</h4>
+                
+                {% if highest_paying %}
+                <div class="top-rate-box mb-5" onclick="showCategoryDetails('{{ highest_paying.id }}')">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <small class="text-uppercase fw-bold text-white-50" style="letter-spacing: 1px;">Current Top Rate</small>
+                            <h2 class="fw-bold mb-1">{{ highest_paying.name }}</h2>
+                            <h1 class="display-4 fw-bold mb-0" style="color: var(--tan-primary);">₹{{ highest_paying.price_per_kg }}<small class="fs-4 text-white-50">/kg</small></h1>
+                        </div>
+                        <div class="col-md-5 text-md-end mt-4 mt-md-0">
+                            <button class="btn btn-light rounded-pill px-5 py-3 fw-bold shadow-sm">
+                                View Details <i class="bi bi-info-circle ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h4 class="fw-bold mb-4">All Categories</h4>
+                <div class="category-list">
+                    {% for cat in categories %}
+                    <div class="category-item" 
+                         onclick="showCategoryDetails('{{ cat.id }}')"
+                         data-id="{{ cat.id }}"
+                         data-name="{{ cat.name }}"
+                         data-price="{{ cat.price_per_kg }}"
+                         data-desc="{{ cat.description }}"
+                         data-uses="{{ cat.recycling_uses }}"
+                         data-benefits="{{ cat.environmental_benefits }}">
+                        <div class="cat-icon-wrapper me-4">
+                            {% if 'Cardboard' in cat.name %}<i class="bi bi-box-seam"></i>
+                            {% elif 'Paper' in cat.name or 'Newspaper' in cat.name %}<i class="bi bi-file-earmark-text"></i>
+                            {% elif 'Plastic' in cat.name %}<i class="bi bi-cup-straw"></i>
+                            {% elif 'Metal' in cat.name or 'Iron' in cat.name %}<i class="bi bi-shredder"></i>
+                            {% elif 'Copper' in cat.name or 'Aluminum' in cat.name %}<i class="bi bi-cpu"></i>
+                            {% else %}<i class="bi bi-box-seam"></i>{% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold mb-0">{{ cat.name }}</h5>
+                            <small class="text-muted">High industrial grade recycling</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-4 fw-bold d-block" style="color: var(--brown-dark);">₹{{ cat.price_per_kg }}</span>
+                            <small class="text-muted">per kg</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-5 text-center bg-light rounded-4">
+                        <p class="text-muted mb-0">No categories found in system.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculator Sidebar -->
+        <div class="col-lg-4">
+            <div class="calc-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="bg-tan-light p-3 rounded-circle" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-calculator text-tan fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Earnings Calculator</h5>
+                </div>
+
+                <div class="custom-input-group">
+                    <label>1. Select Material</label>
+                    <select id="calc-category" class="calc-select">
+                        {% for cat in categories %}
+                        <option value="{{ cat.price_per_kg }}" data-name="{{ cat.name }}">{{ cat.name }} (₹{{ cat.price_per_kg }}/kg)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="custom-input-group mb-5">
+                    <label>2. Estimated Weight (kg)</label>
+                    <input type="number" id="calc-weight" class="calc-weight-input" placeholder="Enter weight..." min="0" step="0.5">
+                </div>
+
+                <div class="earnings-display">
+                    <small class="text-uppercase fw-bold text-white-50" style="letter-spacing: 1px;">Estimated Earnings</small>
+                    <h2 id="calc-result" class="fw-bold mb-0 mt-1">₹0.00</h2>
+                </div>
+
+                <div id="eco-impact" class="eco-impact-box mb-4 d-none">
+                    <i class="bi bi-tree-fill fs-3"></i>
+                    <div>
+                        <small class="d-block fw-bold text-uppercase">Smart Eco Impact</small>
+                        <p class="mb-0 small">You'll save <strong><span id="co2-value">0</span>kg</strong> of CO₂ emissions!</p>
+                    </div>
+                </div>
+
+                <a href="{% if user.is_authenticated %}{% url 'create_request' %}{% else %}{% url 'register' %}{% endif %}" class="btn btn-dark w-100 py-3 rounded-pill fw-bold shadow" style="background: var(--brown-dark);">
+                    Schedule Pickup <i class="bi bi-calendar-check ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Details Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column align-items-center text-center">
+                <div id="modal-icon-wrapper" class="cat-icon-wrapper mb-3" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <h3 class="modal-title fw-bold" id="modal-cat-name">Category Name</h3>
+                <span class="fs-5 fw-bold" style="color: var(--tan-primary);">₹<span id="modal-cat-price">0.00</span>/kg</span>
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-4" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h6>About this Material</h6>
+                    <p id="modal-cat-desc" class="text-muted lead fs-6">Description goes here...</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <h6>Recycling Uses</h6>
+                            <p id="modal-cat-uses" class="small text-muted">Uses go here...</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-section">
+                            <h6>Environmental Benefits</h6>
+                            <div id="modal-cat-benefits" class="benefit-tag">
+                                Benefits go here...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4 opacity-5">
+                
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{% if user.is_authenticated %}{% url 'create_request' %}{% else %}{% url 'register' %}{% endif %}" class="btn btn-dark flex-grow-1 py-3 rounded-pill fw-bold shadow" style="background: var(--brown-dark);">
+                        Sell Now <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showCategoryDetails(id) {
+        const item = document.querySelector(`.category-item[data-id="${id}"]`);
+        if (!item) return;
+        
+        const name = item.getAttribute('data-name');
+        const price = item.getAttribute('data-price');
+        const desc = item.getAttribute('data-desc');
+        const uses = item.getAttribute('data-uses');
+        const benefits = item.getAttribute('data-benefits');
+        const iconHtml = item.querySelector('.cat-icon-wrapper').innerHTML;
+        
+        document.getElementById('modal-cat-name').innerText = name;
+        document.getElementById('modal-cat-price').innerText = price;
+        document.getElementById('modal-cat-desc').innerText = desc || 'Description not available.';
+        document.getElementById('modal-cat-uses').innerText = uses || 'Common recycling processes apply.';
+        document.getElementById('modal-cat-benefits').innerText = benefits || 'Reduces waste and conserves resources.';
+        document.getElementById('modal-icon-wrapper').innerHTML = iconHtml;
+        
+        const modal = new bootstrap.Modal(document.getElementById('categoryModal'));
+        modal.show();
+    }
+</script>

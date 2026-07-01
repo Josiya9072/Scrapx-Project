@@ -1,0 +1,221 @@
+<div class="profile-card-modern animate-up">
+    <!-- Top Stats / Identity Banner -->
+    <div class="identity-banner">
+        <div class="row align-items-center g-4">
+            <div class="col-md-4 border-end-md text-center text-md-start">
+                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 mb-2">
+                    <div class="profile-main-avatar">
+                        <i class="bi bi-person-circle fs-1 text-tan"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-white">{{ user.username|capfirst }}</h4>
+                        <span class="badge bg-tan text-white px-3 py-1 text-uppercase small" style="font-size: 10px; letter-spacing: 1px;">
+                            {{ user.profile.role }}
+                        </span>
+                    </div>
+                </div>
+                <p class="text-white-50 small mb-0"><i class="bi bi-envelope me-2"></i>{{ user.email|default:"No email set" }}</p>
+            </div>
+            
+            <div class="col-md-8">
+                <div class="row text-center g-3">
+                    <div class="col-4">
+                        <small class="text-white-50 d-block text-uppercase mb-1" style="font-size: 9px; letter-spacing: 1px;">Eco Points</small>
+                        <h4 class="fw-bold mb-0 text-warning"><i class="bi bi-star-fill me-1"></i> {{ user.profile.points }}</h4>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-white-50 d-block text-uppercase mb-1" style="font-size: 9px; letter-spacing: 1px;">Carbon Saved</small>
+                        <h4 class="fw-bold mb-0 text-success"><i class="bi bi-leaf-fill me-1"></i> {{ user.profile.carbon_saved|floatformat:1 }}<small class="fs-6 ms-1">kg</small></h4>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-white-50 d-block text-uppercase mb-1" style="font-size: 9px; letter-spacing: 1px;">Member Since</small>
+                        <h4 class="fw-bold mb-0 text-white">{{ user.date_joined|date:"M Y" }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Form Section -->
+    <div class="p-4 p-md-5">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="row g-5">
+                <!-- Left Column: Contact & Location -->
+                <div class="col-lg-6">
+                    <div class="section-title-v2 mb-4">
+                        <i class="bi bi-geo-alt-fill text-tan"></i>
+                        Contact & Location Details
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>Phone Number</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>City / Region</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    {% if user.profile.role == 'customer' %}
+                    <div class="custom-input-group mb-4">
+                        <label>Full Residential Address</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}<div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right Column: Professional / Payment Details -->
+                <div class="col-lg-6">
+                    {% if user.profile.role == 'collector' %}
+                    <div class="section-title-v2 mb-4">
+                        <i class="bi bi-briefcase-fill text-tan"></i>
+                        Professional Work Info
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>Vehicle Type</label>
+                        {{ form.vehicle_type }}
+                        {% if form.vehicle_type.errors %}<div class="text-danger small mt-1">{{ form.vehicle_type.errors.0 }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>Primary Service Area</label>
+                        {{ form.service_area }}
+                        {% if form.service_area.errors %}<div class="text-danger small mt-1">{{ form.service_area.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="p-4 bg-light rounded-4 mt-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-info-circle-fill text-muted fs-4"></i>
+                            <p class="mb-0 small text-muted">Your service area helps us assign the closest pickup requests to you for better efficiency.</p>
+                        </div>
+                    </div>
+
+                    {% elif user.profile.role == 'customer' %}
+                    <div class="section-title-v2 mb-4">
+                        <i class="bi bi-credit-card-fill text-tan"></i>
+                        Payout Destination
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>UPI ID (Preferred)</label>
+                        {{ form.upi_id }}
+                        <div class="form-text small opacity-50">e.g., yourname@okaxis</div>
+                    </div>
+                    
+                    <div class="custom-input-group mb-4">
+                        <label>Bank Account Details</label>
+                        {{ form.bank_details }}
+                        <div class="form-text small opacity-50">Account Number, IFSC, and Bank Name</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <div class="row align-items-center">
+                    <div class="col-md-7 mb-3 mb-md-0">
+                        <p class="text-muted small mb-0"><i class="bi bi-shield-lock me-2"></i>Your personal data is encrypted and used only for pickup coordination.</p>
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <button type="submit" class="btn btn-dark rounded-pill px-5 py-3 fw-bold shadow">
+                            <i class="bi bi-check2-circle me-2"></i>Save Final Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    :root {
+        --tan: #c5a07c;
+        --brown-dark: #2d1e18;
+    }
+
+    .profile-card-modern {
+        background: white;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.03);
+    }
+
+    .identity-banner {
+        background: var(--brown-dark);
+        padding: 3rem;
+        color: white;
+    }
+
+    .profile-main-avatar {
+        width: 64px;
+        height: 64px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .border-end-md {
+        border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+    @media (max-width: 767.98px) {
+        .border-end-md { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; margin-bottom: 1rem; }
+    }
+
+    .section-title-v2 {
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .custom-input-group label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        color: #888;
+    }
+
+    input, textarea, select {
+        display: block;
+        width: 100%;
+        padding: 1rem 1.25rem;
+        font-size: 0.95rem;
+        border: 1px solid #f0f0f0;
+        background-color: #f9f9f9;
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+        background-color: white;
+        border-color: var(--tan);
+        box-shadow: 0 0 0 4px rgba(197, 160, 124, 0.1);
+    }
+
+    .btn-dark {
+        background: var(--brown-dark);
+        border: none;
+    }
+
+    .btn-dark:hover {
+        background: #3d2a22;
+        transform: translateY(-2px);
+    }
+</style>

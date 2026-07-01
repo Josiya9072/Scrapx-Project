@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ScrapMarket</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+    
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-scrapp sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-scrapp" href="/">
+                ScrapMarket
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="#features">About</a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="/login/">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-scrapp" href="/register/">Register</a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    
+    <div class="container-fluid p-0">
+        
+
+        
+        
+<div class="row g-0 vh-100" style="margin: -2.5rem;"> <!-- Comping for main-content padding -->
+    <!-- Left Side: Hero Info -->
+    <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center p-5 text-white"
+        style="background-color: var(--primary-brown);">
+        <div class="text-center" style="max-width: 400px;">
+            <h1 class="display-3 fw-bold mb-4">Welcome Back</h1>
+            <p class="lead opacity-75">Log in to continue your sustainable journey in our eco-friendly marketplace.</p>
+        </div>
+    </div>
+
+    <!-- Right Side: Form -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-white">
+        <div class="p-5" style="width: 100%; max-width: 450px;">
+            <div class="mb-5 text-center">
+                <h2 class="fw-bold">Login</h2>
+                <p class="text-muted">Access your account to continue</p>
+            </div>
+
+            <form method="POST">
+                <input type="hidden" name="csrfmiddlewaretoken" value="mSxbdtMu8GVYlYqAbiv30vsP6ogcuyMaEhQWifnptPtDeJeifEiAbDLQUoHgbR5V">
+                <div class="mb-3">
+                    <label class="form-label form-label-scrapp">Username</label>
+                    <input type="text" name="username" class="form-control form-control-scrapp"
+                        placeholder="Enter your username" required>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label form-label-scrapp">Password</label>
+                        <a href="/password-reset/" class="small text-decoration-none"
+                            style="color: #4CAF50;">Forgot Password?</a>
+                    </div>
+                    <input type="password" name="password" class="form-control form-control-scrapp"
+                        placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-scrapp w-100 py-3 mb-4" style="background-color: #4CAF50;">Logging
+                    in...</button>
+
+                <div class="text-center">
+                    <p class="text-muted small">Don't have an account? <a href="/register/"
+                            class="text-decoration-none fw-bold" style="color: #4CAF50;">Sign up here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+        
+    </div>
+    
+
+    <!-- Chatbot Floating Widget -->
+    <div id="chatbot-widget" class="chatbot-hidden">
+        <div id="chatbot-header">
+            <span><i class="bi bi-robot me-2"></i>ScrapBot</span>
+            <button id="chatbot-close"><i class="bi bi-x"></i></button>
+        </div>
+        <div id="chatbot-messages">
+            <div class="bot-message">Hi! I'm ScrapBot 🤖. How can I help you? Try asking about prices!</div>
+        </div>
+        <div id="chatbot-input">
+            <input type="text" id="user-input" placeholder="Type a message...">
+            <button id="send-btn"><i class="bi bi-send"></i></button>
+        </div>
+    </div>
+
+    <button id="chatbot-toggle">
+        <i class="bi bi-chat-dots-fill"></i>
+    </button>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/script.js"></script>
+
+    <script>
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWidget = document.getElementById('chatbot-widget');
+        const chatbotClose = document.getElementById('chatbot-close');
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const messagesDiv = document.getElementById('chatbot-messages');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWidget.classList.toggle('chatbot-hidden');
+            if (!chatbotWidget.classList.contains('chatbot-hidden')) {
+                userInput.focus();
+            }
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWidget.classList.add('chatbot-hidden');
+        });
+
+        const appendMessage = (message, type) => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = type === 'user' ? 'user-message' : 'bot-message';
+            msgDiv.textContent = message;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
+
+        const handleSend = async () => {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            appendMessage(message, 'user');
+            userInput.value = '';
+
+            try {
+                const response = await fetch('/api/chatbot/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                appendMessage(data.message, 'bot');
+            } catch (error) {
+                appendMessage("Sorry, I'm having trouble connecting right now 🔌.", 'bot');
+            }
+        };
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    </script>
+    
+</body>
+
+</html>

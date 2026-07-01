@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - ScrapMarket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .customer-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+    .c-stat-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+    }
+    .c-stat-card:hover { transform: translateY(-5px); }
+    .c-stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .bg-green-light { background: #e8f5e9; color: #2e7d32; }
+    .bg-tan-light { background: #fdf5e6; color: #8b4513; }
+    .bg-blue-light { background: #e3f2fd; color: #1565c0; }
+    .bg-orange-light { background: #fff3e0; color: #ef6c00; }
+    
+    .action-card-modern {
+        background: #2d1e18;
+        border-radius: 24px;
+        padding: 2rem;
+        color: white;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .action-card-modern:hover {
+        background: #3d2a22;
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .action-card-modern i {
+        font-size: 2.5rem;
+        color: #c5a07c;
+        transition: transform 0.3s ease;
+    }
+    .action-card-modern:hover i { transform: scale(1.1) rotate(-10deg); }
+    
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+    .status-pending { background: #fff3e0; color: #ef6c00; }
+    .status-accepted { background: #e3f2fd; color: #1565c0; }
+    .status-completed { background: #e8f5e9; color: #2e7d32; }
+    .status-paid { background: rgba(46, 125, 50, 0.1); color: #2e7d32; border: 1px solid rgba(46, 125, 50, 0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="mb-5 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome, <span style="color: #c5a07c;">{{ user.username|capfirst }}!</span></h2>
+            <p class="text-muted mb-0">Track your sustainability journey and scrap sales.</p>
+        </div>
+        <a href="{% url 'create_request' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold" style="background: #2d1e18;">
+            <i class="bi bi-plus-lg me-2"></i> Sell Scrap
+        </a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="customer-stats-grid">
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-tan-light"><i class="bi bi-trophy-fill"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Green Score</small>
+                <h4 class="mb-0 fw-bold">{{ user.profile.points }}</h4>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-green-light"><i class="bi bi-tree-fill"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">CO₂ Offset</small>
+                <h4 class="mb-0 fw-bold">{{ user.profile.carbon_saved|floatformat:1 }} <small class="fs-6">kg</small></h4>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-blue-light"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Total Requests</small>
+                <h4 class="mb-0 fw-bold">{{ total_requests }}</h4>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-orange-light"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Pending Pickups</small>
+                <h4 class="mb-0 fw-bold">{{ pending_requests }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Notice -->
+    <div class="alert bg-white border-0 shadow-sm rounded-4 mb-5 p-4 d-flex align-items-center gap-4">
+        <div class="bg-blue-light rounded-circle d-flex align-items-center justify-content-center" style="width:60px; height:60px; min-width:60px;">
+            <i class="bi bi-info-circle-fill fs-3"></i>
+        </div>
+        <div>
+            <h6 class="fw-bold mb-1">Online Payment System</h6>
+            <p class="text-muted mb-0 small">Transfer happens automatically after pickup is completed. Make sure your <a href="{% url 'profile' %}" class="fw-bold text-accent-tan text-decoration-none">Payment Details</a> are current.</p>
+        </div>
+    </div>
+
+    <!-- Quick Tool Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <a href="{% url 'best_prices' %}" class="action-card-modern">
+                <i class="bi bi-tag-fill"></i>
+                <div>
+                    <h4 class="fw-bold mb-1">Best Prices</h4>
+                    <p class="mb-0 text-white-50">Compare rates and calculate profits.</p>
+                </div>
+                <i class="bi bi-arrow-right ms-auto fs-5 text-white-50"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{% url 'eco_impact' %}" class="action-card-modern">
+                <i class="bi bi-recycle"></i>
+                <div>
+                    <h4 class="fw-bold mb-1">Eco Impact</h4>
+                    <p class="mb-0 text-white-50">View your environmental contribution.</p>
+                </div>
+                <i class="bi bi-arrow-right ms-auto fs-5 text-white-50"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Recent Requests</h4>
+            <a href="{% url 'history' %}" class="text-accent-tan fw-bold text-decoration-none small">View Full History <i class="bi bi-arrow-right"></i></a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="border-0 rounded-start px-3">Material</th>
+                        <th class="border-0">Weight</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0">Payment</th>
+                        <th class="border-0 rounded-end">Created</th>
+                    </tr>
+                </thead>
+                <tbody class="border-0">
+                    {% for req in recent_requests %}
+                    <tr>
+                        <td class="px-3">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if req.image %}
+                                    <div class="position-relative">
+                                        <img src="{{ req.image.url }}" class="rounded-3 shadow-sm" style="width: 45px; height: 45px; object-fit: cover;">
+                                        <a href="{{ req.image.url }}" target="_blank" class="position-absolute top-0 start-0 w-100 h-100"></a>
+                                    </div>
+                                {% else %}
+                                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                        <i class="bi bi-recycle text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="fw-bold">
+                                    {% with items=req.items.all %}
+                                        {% if items %}
+                                            {% for item in items|slice:":2" %}
+                                                {{ item.category.name }}{% if not forloop.last %}, {% endif %}
+                                            {% endfor %}
+                                            {% if items.count > 2 %}... (+{{ items.count|add:"-2" }}){% endif %}
+                                        {% else %}
+                                            {{ req.category.name }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </span>
+                            </div>
+                        </td>
+                        <td><span class="fw-bold">{{ req.total_weight }} kg</span></td>
+                        <td>
+                            <span class="status-badge 
+                                {% if req.status == 'pending' %}status-pending
+                                {% elif req.status == 'accepted' %}status-accepted
+                                {% else %}status-completed{% endif %}">
+                                {{ req.status|capfirst }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if req.status == 'completed' %}
+                                <div class="d-flex flex-column">
+                                    <span class="status-badge {% if req.is_paid %}status-paid{% else %}bg-danger text-white{% endif %} mb-1" style="font-size: 0.65rem;">
+                                        {% if req.is_paid %}Paid{% else %}Pending Pay{% endif %}
+                                    </span>
+                                    <span class="fw-bold text-dark">₹{{ req.total_price|floatformat:2 }}</span>
+                                    {% if req.is_paid %}
+                                    <a href="{% url 'view_invoice' req.pk %}" class="small text-accent-tan fw-bold text-decoration-none mt-1" target="_blank">
+                                        <i class="bi bi-file-earmark-text me-1"></i>View Bill
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">---</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ req.created_at|date:"M d, Y" }}</small></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-5 text-muted">No recent requests. Click "Sell Scrap" to start.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

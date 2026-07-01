@@ -1,0 +1,77 @@
+{% extends base_template|default:'base.html' %}
+{% load static %}
+
+{% block title %}Best Prices - ScrapMarket{% endblock %}
+{% block admin_title %}System Rates - ScrapMarket{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if user.profile.role != 'admin' %}
+        {% include "scrapp/includes/price_content.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block content_unauth %}
+    {% include "scrapp/includes/price_content.html" %}
+{% endblock %}
+
+{% block admin_content %}
+    <div class="mb-5 mt-4">
+        <h1 class="fw-bold h2">Material <span style="color: #c5a07c;">Rates</span></h1>
+        <p class="text-muted">Current platform pricing and scrap value metrics.</p>
+    </div>
+
+    <div class="animate-up">
+        {% include "scrapp/includes/price_content.html" %}
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {{ co2_factors_json|json_script:"co2-factors-data" }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categorySelect = document.getElementById('calc-category');
+            const weightInput = document.getElementById('calc-weight');
+            const resultDisplay = document.getElementById('calc-result');
+            const ecoImpact = document.getElementById('eco-impact');
+            const co2Value = document.getElementById('co2-value');
+
+            if (!categorySelect || !weightInput) return;
+
+            const co2Factors = JSON.parse(document.getElementById('co2-factors-data').textContent);
+
+            function calculate() {
+                const price = parseFloat(categorySelect.value);
+                const weight = parseFloat(weightInput.value) || 0;
+                const total = price * weight;
+
+                if (resultDisplay) {
+                    resultDisplay.innerText = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+
+                if (weight > 0 && ecoImpact) {
+                    ecoImpact.classList.remove('d-none');
+                    const catName = categorySelect.options[categorySelect.selectedIndex].getAttribute('data-name');
+
+                    let factor = 1.0;
+                    for (const [key, val] of Object.entries(co2Factors)) {
+                        if (catName.includes(key)) {
+                            factor = val;
+                            break;
+                        }
+                    }
+
+                    const savedCO2 = (weight * factor).toFixed(1);
+                    if (co2Value) co2Value.innerText = savedCO2;
+                } else if (ecoImpact) {
+                    ecoImpact.classList.add('d-none');
+                }
+            }
+
+            categorySelect.addEventListener('change', calculate);
+            weightInput.addEventListener('input', calculate);
+        });
+    </script>
+    {% block admin_extra_js %}{% endblock %}
+{% endblock %}

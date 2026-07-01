@@ -1,0 +1,71 @@
+{% load static %}
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="hero-title">
+            Transform Waste
+            <span>Into Value</span>
+        </h1>
+        <p class="hero-subtitle mx-auto">
+            Kerala's digital scrap marketplace connecting homes with verified dealers for fast
+            pickups, best prices, and effortless recycling.
+        </p>
+        <div class="hero-btns">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}"
+                class="btn btn-hero-primary px-5 py-3 rounded-pill text-decoration-none me-2">Go to Dashboard</a>
+            <a href="{% url 'profile' %}" class="btn btn-hero-secondary px-5 py-3 rounded-pill text-decoration-none">My
+                Profile</a>
+            {% else %}
+            <a href="{% url 'register' %}"
+                class="btn btn-hero-primary px-5 py-3 rounded-pill text-decoration-none me-2">Join Now</a>
+            <a href="{% url 'login' %}"
+                class="btn btn-hero-secondary px-5 py-3 rounded-pill text-decoration-none">Login</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section id="features" class="featured-section">
+    <div class="container">
+        <h2 class="featured-title text-center">Why Use ScrapMarket?</h2>
+        <p class="featured-subtitle text-center">Designed to make recycling simple, profitable, and accessible.</p>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-4">
+                <a href="{% if user.is_authenticated %}{% if user.profile.role == 'customer' %}{% url 'create_request' %}{% else %}{% url 'dashboard' %}{% endif %}{% else %}{% url 'register' %}{% endif %}"
+                    class="action-card reveal-on-scroll text-decoration-none">
+                    <i class="bi bi-truck"></i>
+                    <span>Fast Pickups</span>
+                    <p class="text-muted">Schedule a pickup at your convenience and our collectors will be there.
+                    </p>
+                    <div class="mt-2">
+                        <small class="text-accent-tan fw-bold">Schedule Now <i
+                                class="bi bi-arrow-right ms-1"></i></small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'best_prices' %}" class="action-card reveal-on-scroll text-decoration-none">
+                    <i class="bi bi-currency-rupee"></i>
+                    <span>Best Prices</span>
+                    <p class="text-muted">Get the most competitive market rates for your scrap materials.</p>
+                    <div class="mt-2">
+                        <small class="text-accent-tan fw-bold">Check Prices <i
+                                class="bi bi-arrow-right ms-1"></i></small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'eco_impact' %}" class="action-card reveal-on-scroll text-decoration-none">
+                    <i class="bi bi-trash"></i>
+                    <span>Eco-Friendly</span>
+                    <p class="text-muted">Join us in our mission to create a cleaner and greener environment.</p>
+                    <div class="mt-2">
+                        <small class="text-accent-tan fw-bold">Join Movement <i
+                                class="bi bi-arrow-right ms-1"></i></small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

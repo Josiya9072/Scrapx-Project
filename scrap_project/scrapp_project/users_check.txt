@@ -1,0 +1,12 @@
+﻿Scrapp app is ready, signals are being loaded...
+LISTING USERS:
+admin | admin | True
+Mariya_Joseph | customer | True
+test_collector | collector | True
+Sreeshna | customer | True
+collector | collector | True
+Afnan | customer | True
+Jordy_Chacko | collector | True
+test_customer | customer | True
+test_admin | admin | True
+sreeshna | customer | True

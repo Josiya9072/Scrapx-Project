@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report - {{ report_user.username }} | ScrapMarket</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+            color: #2d1e18;
+            padding: 0;
+        }
+
+        .report-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .report-header {
+            background: linear-gradient(135deg, #2d1e18 0%, #4a3228 100%);
+            color: white;
+            padding: 40px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(197, 160, 124, 0.1);
+            border-radius: 50%;
+        }
+        .report-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .report-header .subtitle {
+            color: #c5a07c;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .report-meta {
+            display: flex;
+            gap: 25px;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .report-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Body */
+        .report-body { padding: 40px 50px; }
+
+        /* Section */
+        .report-section {
+            margin-bottom: 35px;
+        }
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #c5a07c;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #f0e6d9;
+        }
+
+        /* User Info Card */
+        .user-info-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: #fdf9f5;
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #f0e6d9;
+        }
+        .info-item label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #999;
+            display: block;
+            margin-bottom: 3px;
+        }
+        .info-item span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .stat-box {
+            background: #fdf9f5;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #f0e6d9;
+        }
+        .stat-box .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #2d1e18;
+        }
+        .stat-box .label {
+            font-size: 0.7rem;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .stat-box.highlight {
+            background: linear-gradient(135deg, #2d1e18, #4a3228);
+            border: none;
+        }
+        .stat-box.highlight .value { color: #c5a07c; }
+        .stat-box.highlight .label { color: rgba(255, 255, 255, 0.6); }
+
+        /* Financial Grid */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .finance-box {
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .finance-box.total { background: #e8f5e9; }
+        .finance-box.paid { background: #e3f2fd; }
+        .finance-box.unpaid { background: #fff3e0; }
+        .finance-box .value {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+        .finance-box.total .value { color: #2e7d32; }
+        .finance-box.paid .value { color: #1565c0; }
+        .finance-box.unpaid .value { color: #ef6c00; }
+        .finance-box .label {
+            font-size: 0.7rem;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Table */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .report-table thead th {
+            background: #fdf9f5;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #999;
+            padding: 12px 15px;
+            border-bottom: 2px solid #f0e6d9;
+            text-align: left;
+        }
+        .report-table tbody td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f5f5f5;
+            vertical-align: middle;
+        }
+        .report-table tbody tr:hover {
+            background: #fdf9f5;
+        }
+
+        /* Category Breakdown */
+        .cat-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .cat-bar:last-child { border-bottom: none; }
+        .cat-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 120px;
+        }
+        .cat-progress {
+            flex: 1;
+            height: 10px;
+            background: #f0e6d9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .cat-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #c5a07c, #8b4513);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        .cat-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.75rem;
+            width: 200px;
+            text-align: right;
+        }
+        .cat-stats span { font-weight: 600; }
+
+        /* Status badges */
+        .status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-completed { background: #e8f5e9; color: #2e7d32; }
+        .status-pending { background: #fff3e0; color: #ef6c00; }
+        .status-accepted { background: #e3f2fd; color: #1565c0; }
+
+        /* Footer */
+        .report-footer {
+            border-top: 2px solid #f0e6d9;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            .report-container { box-shadow: none; }
+            .no-print { display: none !important; }
+            .report-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .stat-box.highlight { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .status { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .finance-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .cat-progress, .cat-progress-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+
+        /* Print Button */
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #2d1e18, #4a3228);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(45, 30, 24, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            transition: transform 0.2s ease;
+        }
+        .print-btn:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">
+    <i class="bi bi-printer-fill"></i> Print Report
+</button>
+
+<div class="report-container">
+    <!-- Header -->
+    <div class="report-header">
+        <h1>ScrapMarket</h1>
+        <div class="subtitle">User Activity Report</div>
+        <div class="report-meta">
+            <span><i class="bi bi-person-fill"></i> {{ report_user.username }}</span>
+            <span><i class="bi bi-calendar3"></i> Generated: {{ generated_at|date:"M d, Y - h:i A" }}</span>
+            <span><i class="bi bi-shield-check"></i> Role: {{ profile.role|capfirst }}</span>
+        </div>
+    </div>
+
+    <div class="report-body">
+
+        <!-- User Information -->
+        <div class="report-section">
+            <div class="section-label">User Information</div>
+            <div class="user-info-card">
+                <div class="info-item">
+                    <label>Full Name</label>
+                    <span>{{ report_user.get_full_name|default:report_user.username }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <span>{{ report_user.email|default:"Not provided" }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Phone</label>
+                    <span>{{ profile.phone|default:"Not provided" }}</span>
+                </div>
+                <div class="info-item">
+                    <label>City</label>
+                    <span>{{ profile.city|default:"Not provided" }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Address</label>
+                    <span>{{ profile.address|default:"Not provided" }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Member Since</label>
+                    <span>{{ profile.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overview Stats -->
+        <div class="report-section">
+            <div class="section-label">Performance Overview</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="value">{{ total_requests }}</div>
+                    <div class="label">Total Requests</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ completed_count }}</div>
+                    <div class="label">Completed</div>
+                </div>
+                <div class="stat-box highlight">
+                    <div class="value">{{ profile.points }}</div>
+                    <div class="label">Eco Points</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ profile.carbon_saved }}kg</div>
+                    <div class="label">CO₂ Saved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="report-section">
+            <div class="section-label">Financial Summary</div>
+            <div class="finance-grid">
+                <div class="finance-box total">
+                    <div class="value">₹{{ total_amount|floatformat:2 }}</div>
+                    <div class="label">Total Amount</div>
+                </div>
+                <div class="finance-box paid">
+                    <div class="value">₹{{ paid_amount|floatformat:2 }}</div>
+                    <div class="label">Amount Paid</div>
+                </div>
+                <div class="finance-box unpaid">
+                    <div class="value">₹{{ unpaid_amount|floatformat:2 }}</div>
+                    <div class="label">Amount Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        {% if category_breakdown %}
+        <div class="report-section">
+            <div class="section-label">Category Breakdown</div>
+            {% for cat_name, data in category_breakdown.items %}
+            <div class="cat-bar">
+                <div class="cat-name">{{ cat_name }}</div>
+                <div class="cat-progress">
+                    <div class="cat-progress-fill" style="width: {% widthratio data.weight total_weight 100 %}%"></div>
+                </div>
+                <div class="cat-stats">
+                    <span>{{ data.weight|floatformat:1 }} kg</span>
+                    <span>₹{{ data.amount|floatformat:2 }}</span>
+                    <span>{{ data.count }}x</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Request History Table -->
+        <div class="report-section">
+            <div class="section-label">Complete Request History</div>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Weight</th>
+                        <th>Amount</th>
+                        <th>Collector</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in all_requests %}
+                    <tr>
+                        <td>#{{ req.id }}</td>
+                        <td>{{ req.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% with items=req.items.all %}
+                                {% if items %}
+                                    {% for item in items|slice:":2" %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    {% if items.count > 2 %}...{% endif %}
+                                {% else %}
+                                    {{ req.category.name|default:"N/A" }}
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{{ req.total_weight }} kg</td>
+                        <td>₹{{ req.total_price|floatformat:2 }}</td>
+                        <td>{{ req.assigned_collector.username|default:"Unassigned" }}</td>
+                        <td>
+                            <span class="status 
+                                {% if req.status == 'completed' %}status-completed
+                                {% elif req.status == 'pending' %}status-pending
+                                {% elif req.status == 'accepted' %}status-accepted
+                                {% endif %}">
+                                {{ req.status|capfirst }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if req.status == 'completed' %}
+                                {% if req.is_paid %}
+                                    <span class="status status-completed">Paid</span>
+                                {% else %}
+                                    <span class="status status-pending">Unpaid</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color: #ccc;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 30px; color: #999;">No requests found for this user.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Environmental Impact -->
+        <div class="report-section">
+            <div class="section-label">Environmental Impact Summary</div>
+            <div class="stats-grid">
+                <div class="stat-box" style="background: #e8f5e9; border-color: #c8e6c9;">
+                    <div class="value" style="color: #2e7d32;">{{ total_weight|floatformat:1 }}</div>
+                    <div class="label">KG Recycled</div>
+                </div>
+                <div class="stat-box" style="background: #e8f5e9; border-color: #c8e6c9;">
+                    <div class="value" style="color: #2e7d32;">{{ profile.carbon_saved }}</div>
+                    <div class="label">KG CO₂ Saved</div>
+                </div>
+                <div class="stat-box" style="background: #e8f5e9; border-color: #c8e6c9;">
+                    <div class="value" style="color: #2e7d32;">{{ profile.points }}</div>
+                    <div class="label">Eco Points</div>
+                </div>
+                <div class="stat-box" style="background: #e8f5e9; border-color: #c8e6c9;">
+                    <div class="value" style="color: #2e7d32;">
+                        {% if profile.points > 1000 %}Diamond
+                        {% elif profile.points > 500 %}Gold
+                        {% elif profile.points > 200 %}Silver
+                        {% else %}Bronze{% endif %}
+                    </div>
+                    <div class="label">Eco Badge</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="report-footer">
+        <span>ScrapMarket &copy; 2026 — Confidential Report</span>
+        <span>Generated on {{ generated_at|date:"M d, Y" }} at {{ generated_at|time:"h:i A" }}</span>
+    </div>
+</div>
+
+</body>
+</html>

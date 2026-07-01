@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - ScrapMarket{% endblock %}
+
+{% block content %}
+    {% include 'scrapp/includes/_landing_body.html' %}
+{% endblock %}
+
+{% block content_unauth %}
+    {% include 'scrapp/includes/_landing_body.html' %}
+{% endblock %}

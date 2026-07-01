@@ -1,0 +1,86 @@
+{% extends base_template|default:'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - ScrapMarket{% endblock %}
+{% block admin_title %}My Profile - ScrapMarket{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if user.profile.role != 'admin' %}
+        <div class="container-fluid py-5">
+            {% include "scrapp/_profile_form.html" %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block admin_content %}
+    <div class="mb-5 mt-4">
+        <h1 class="fw-bold h2">Admin <span style="color: #c5a07c;">Profile</span></h1>
+        <p class="text-muted">Review your information and system metrics.</p>
+    </div>
+    
+    <!-- Platform Overview Cards for Admin -->
+    <div class="admin-stats-grid mb-4 animate-up">
+        <div class="stat-card-v2" style="background: var(--admin-sidebar); color: white;">
+            <div class="stat-icon-box" style="background: rgba(255,255,255,0.1); color: white;"><i class="bi bi-shield-check"></i></div>
+            <div class="stat-info">
+                <p class="text-white-50">Admin Status</p>
+                <h3 class="text-white">Active Verified</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2">
+            <div class="stat-icon-box bg-blue-light"><i class="bi bi-people"></i></div>
+            <div class="stat-info">
+                <p>Platform Users</p>
+                <h3>{{ total_users_count }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2">
+            <div class="stat-icon-box bg-green-light"><i class="bi bi-grid-3x3-gap"></i></div>
+            <div class="stat-info">
+                <p>Scrap Categories</p>
+                <h3>{{ total_categories_count }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2">
+            <div class="stat-icon-box bg-tan-light"><i class="bi bi-activity"></i></div>
+            <div class="stat-info">
+                <p>Global Requests</p>
+                <h3>{{ platform_requests_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="animate-up" style="animation-delay: 0.1s;">
+        {% include "scrapp/_profile_form.html" %}
+    </div>
+
+    <!-- Security Info Card -->
+    <div class="table-section mt-4 animate-up" style="animation-delay: 0.2s;">
+        <h5 class="fw-bold mb-4 text-admin-sidebar"><i class="bi bi-shield-lock me-2"></i>Security & Permissions</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="p-3 border rounded-4 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-key-fill fs-4 text-muted"></i>
+                        <div>
+                            <p class="mb-0 fw-bold small">System Access Level</p>
+                            <p class="mb-0 text-muted small">Full Administrator Privileges</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 border rounded-4 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-clock-history fs-4 text-muted"></i>
+                        <div>
+                            <p class="mb-0 fw-bold small">Last Login</p>
+                            <p class="mb-0 text-muted small">{{ user.last_login|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

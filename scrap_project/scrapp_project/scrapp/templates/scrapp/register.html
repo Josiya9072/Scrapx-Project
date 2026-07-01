@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - ScrapMarket{% endblock %}
+
+{% block content_unauth %}
+<div class="row g-0 vh-100" style="margin: -2.5rem;">
+    <!-- Left Side: Hero Info -->
+    <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center p-5 text-white"
+        style="background-color: var(--primary-brown);">
+        <div class="text-center" style="max-width: 400px;">
+            <h1 class="display-3 fw-bold mb-4">Join Us</h1>
+            <p class="lead opacity-75">Start transforming waste into value today. Join the community and make an impact.
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Side: Form -->
+    <div class="col-lg-7 d-flex align-items-center justify-content-center bg-white">
+        <div class="p-5" style="width: 100%; max-width: 600px;">
+            <div class="mb-4 text-center">
+                <h2 class="fw-bold">Create Account</h2>
+                <p class="text-muted">Register to start selling or collecting scrap</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for field in form %}
+                        {% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label form-label-scrapp">Full Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label form-label-scrapp">Username</label>
+                        {{ form.username }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label form-label-scrapp">Email address</label>
+                    {{ form.email }}
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label form-label-scrapp">Registration Type</label>
+                        {{ form.role }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label form-label-scrapp">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label form-label-scrapp">City</label>
+                    {{ form.city }}
+                </div>
+
+                <!-- Customer Specific Fields -->
+                <div id="customer-fields">
+                    <div class="mb-3">
+                        <label class="form-label form-label-scrapp">Address</label>
+                        {{ form.address }}
+                    </div>
+                </div>
+
+                <!-- Collector Specific Fields -->
+                <div id="collector-fields" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label form-label-scrapp">Vehicle Type</label>
+                            {{ form.vehicle_type }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label form-label-scrapp">Service Area</label>
+                            {{ form.service_area }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label form-label-scrapp">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label form-label-scrapp">Confirm Password</label>
+                        {{ form.confirm_password }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-scrapp w-100 py-3 mb-4"
+                    style="background-color: #c5a07c; border-radius: 12px; color: white; font-weight: 600;">Complete
+                    Registration</button>
+
+                <div class="text-center">
+                    <p class="text-muted small">Already have an account? <a href="{% url 'login' %}"
+                            class="text-decoration-none fw-bold" style="color: #c5a07c;">Log in here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleSelect = document.getElementById('id_role');
+        const customerFields = document.getElementById('customer-fields');
+        const collectorFields = document.getElementById('collector-fields');
+
+        function toggleFields() {
+            if (roleSelect.value === 'customer') {
+                customerFields.style.display = 'block';
+                collectorFields.style.display = 'none';
+            } else if (roleSelect.value === 'collector') {
+                customerFields.style.display = 'none';
+                collectorFields.style.display = 'block';
+            }
+        }
+
+        roleSelect.addEventListener('change', toggleFields);
+        toggleFields(); // Run on page load
+    });
+</script>
+
+<style>
+    /* Inline hack to style Django form inputs to match our theme */
+    input,
+    textarea,
+    select {
+        display: block;
+        width: 100%;
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #f8f9fa;
+        background-clip: padding-box;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        background-color: #fff;
+        border-color: #c5a07c;
+        outline: 0;
+        box-shadow: 0 0 0 .25rem rgba(197, 160, 124, 0.1);
+    }
+
+    .alert-danger {
+        border-radius: 12px;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block admin_title %}Admin Dashboard - ScrapMarket{% endblock %}
+
+{% block admin_content %}
+    <!-- Platform Management Header -->
+    <div class="mb-5 mt-4">
+        <h1 class="fw-bold h2">Platform <span style="color: #c5a07c;">Management</span></h1>
+        <p class="text-muted">Full control over users, requests, categories, and system settings.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="admin-stats-grid mt-4">
+        <div class="stat-card-v2 animate-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon-box bg-blue-light">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="stat-info">
+                <p>Total Requests</p>
+                <h3>{{ total_requests }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2 animate-up" style="animation-delay: 0.2s;">
+            <div class="stat-icon-box bg-orange-light">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-info">
+                <p>Pending Requests</p>
+                <h3>{{ pending_requests }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2 animate-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon-box bg-green-light">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-info">
+                <p>Completed Requests</p>
+                <h3>{{ completed_requests }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-v2 animate-up" style="animation-delay: 0.4s;">
+            <div class="stat-icon-box bg-tan-light">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-info">
+                <p>Revenue</p>
+                <h3>{{ total_revenue|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Pickup Requests Table -->
+    <div class="table-section animate-up" style="animation-delay: 0.5s;">
+        <div class="section-header">
+            <h2>Recent Pickup Requests</h2>
+            <a href="{% url 'admin_requests' %}" class="btn-green text-decoration-none">View All Requests</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Customer</th>
+                        <th>Scrap Type</th>
+                        <th>Weight</th>
+                        <th>Schedule</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in all_requests|slice:":8" %}
+                    <tr>
+                        <td><span class="fw-bold text-muted">#{{ req.id }}</span></td>
+                        <td>
+                            <div class="customer-cell">
+                                <div class="bg-light rounded p-1">
+                                    <i class="bi bi-person-fill text-muted"></i>
+                                </div>
+                                <div class="customer-info">
+                                    <span>{{ req.customer.username }}</span>
+                                    <small>{{ req.customer.email|default:"no-email@scrapp.com" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-recycle text-admin-green"></i>
+                                <span class="fw-semibold">
+                                    {% with items=req.items.all %}
+                                        {% if items %}
+                                            {% for item in items|slice:":2" %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                            {% if items.count > 2 %}...{% endif %}
+                                        {% else %}
+                                            {{ req.category.name }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </span>
+                            </div>
+                        </td>
+                        <td><span class="fw-semibold">{{ req.total_weight }} kg</span></td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <small class="fw-bold">{{ req.pickup_date|date:"M d, Y" }}</small>
+                                <small class="text-muted">{{ req.get_preferred_time_display }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge 
+                                {% if req.status == 'pending' %}status-pending
+                                {% elif req.status == 'accepted' %}status-accepted
+                                {% else %}status-completed{% endif %}">
+                                {{ req.status|capfirst }}
+                            </span>
+                            {% if req.weight_verified %}
+                            <div class="mt-1"><span class="badge bg-success-subtle text-success small border-0" style="font-size: 8px;"><i class="bi bi-patch-check-fill me-1"></i> Verified</span></div>
+                            {% endif %}
+                            {% if req.is_paid %}
+                            <span class="status-badge status-paid ms-1">Paid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn-action-more" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2">
+                                    <li><button class="dropdown-item rounded-3" data-bs-toggle="modal" data-bs-target="#requestDetailModal{{ req.pk }}"><i class="bi bi-eye me-2"></i> View Details</button></li>
+                                    <li><a class="dropdown-item rounded-3" href="{% url 'admin_requests' %}"><i class="bi bi-person-plus me-2"></i> Assign Collector</a></li>
+                                    {% if req.status != 'completed' %}
+                                    <li>
+                                        <form action="{% url 'admin_override_status' req.pk %}" method="POST">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="dropdown-item rounded-3 text-success"><i class="bi bi-check2-all me-2"></i> Mark Completed</button>
+                                        </form>
+                                    </li>
+                                    {% endif %}
+                                    {% if req.status == 'completed' %}
+                                        {% if req.is_paid %}
+                                            <li><a class="dropdown-item rounded-3 text-success" href="{% url 'view_invoice' req.pk %}" target="_blank"><i class="bi bi-file-earmark-text me-2"></i> View Bill</a></li>
+                                        {% else %}
+                                            <li><button class="dropdown-item rounded-3 text-warning" data-bs-toggle="modal" data-bs-target="#payModal{{ req.pk }}"><i class="bi bi-qr-code-scan me-2"></i> Scan & Pay</button></li>
+                                        {% endif %}
+                                    {% endif %}
+                                    <li>
+                                        <a class="dropdown-item rounded-3" target="_blank" 
+                                           href="https://www.google.com/maps/search/?api=1&query={{ req.address|urlencode }}{% if req.latitude and req.longitude %}&center={{ req.latitude }},{{ req.longitude }}{% endif %}">
+                                           <i class="bi bi-geo-alt me-2"></i> View Map
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">No recent requests found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div id="categories" class="table-section mt-5 animate-up" style="animation-delay: 0.6s;">
+        <div class="section-header">
+            <h2>Scrap Categories</h2>
+            <button class="btn-green" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Category
+            </button>
+        </div>
+        
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for cat in categories %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 animate-up">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="fw-bold mb-0">{{ cat.name }}</h5>
+                        <span class="badge {% if cat.is_active %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                            {% if cat.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    <h4 class="text-admin-tan fw-bold mb-4">₹ {{ cat.price_per_kg }} / kg</h4>
+                    <div class="mt-auto">
+                        <form action="{% url 'admin_toggle_category' cat.id %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm w-100 rounded-3 {% if cat.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                {% if cat.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modal for Adding Category -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Add New Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="{% url 'admin_add_category' %}" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">MATERIAL NAME</label>
+                            <input type="text" name="name" class="form-control border-0 bg-light rounded-3 p-3" placeholder="e.g. Iron, Copper" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">PRICE PER KG (₹)</label>
+                            <input type="number" name="price_per_kg" class="form-control border-0 bg-light rounded-3 p-3" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">DESCRIPTION</label>
+                            <textarea name="description" class="form-control border-0 bg-light rounded-3 p-3" placeholder="Brief description of the material..." rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">RECYCLING USES</label>
+                            <input type="text" name="recycling_uses" class="form-control border-0 bg-light rounded-3 p-3" placeholder="Common uses for recycled material">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">ENVIRONMENTAL BENEFITS</label>
+                            <input type="text" name="environmental_benefits" class="form-control border-0 bg-light rounded-3 p-3" placeholder="Impact of recycling this material">
+                        </div>
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="modalActive" checked>
+                            <label class="form-check-label fw-bold small text-muted" for="modalActive">ACTIVE BY DEFAULT</label>
+                        </div>
+                        <button type="submit" class="btn-green w-100 p-3">Create Category</button>
+                    </form>
+                </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_extra_js %}
+    {% include "scrapp/includes/_admin_req_modals.html" with all_requests=all_requests %}
+{% endblock %}

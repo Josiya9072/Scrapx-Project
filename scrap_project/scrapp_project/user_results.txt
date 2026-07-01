@@ -1,0 +1,9 @@
+USER_LIST_BEGIN
+Username: admin, Superuser: True, Role: admin
+Username: Mariya_Joseph, Superuser: False, Role: customer
+Username: test_collector, Superuser: False, Role: collector
+Username: Sreeshna, Superuser: False, Role: customer
+Username: collector, Superuser: False, Role: collector
+Username: Afnan, Superuser: False, Role: customer
+Username: Jordy_Chacko, Superuser: False, Role: collector
+USER_LIST_END

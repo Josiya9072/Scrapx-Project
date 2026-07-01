@@ -1,0 +1,130 @@
+{% extends base_template|default:'base.html' %}
+{% load static %}
+
+{% block title %}Eco Impact - ScrapMarket{% endblock %}
+{% block admin_title %}Sustainability Metrics - ScrapMarket{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    {% if user.profile.role != 'admin' %}
+        <style>
+            .eco-hero { background: linear-gradient(135deg, #1b4d3e 0%, #2d1e18 100%); padding: 5rem 2rem; border-radius: 0 0 50px 50px; color: white; text-align: center; margin-bottom: -50px; position: relative; z-index: 1; }
+            .stat-ring { width: 140px; height: 140px; border-radius: 50%; border: 6px solid rgba(255, 255, 255, 0.1); border-top: 6px solid #4CAF50; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; background: rgba(255, 255, 255, 0.05); }
+            .impact-card { background: white; border-radius: 24px; padding: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); border: 1px solid rgba(76, 175, 80, 0.1); height: 100%; transition: transform 0.3s ease; }
+            .impact-card:hover { transform: translateY(-5px); }
+            .awareness-card { background: #fdfbf7; border-radius: 18px; padding: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #4CAF50; }
+            .eco-accent { color: #4CAF50 !important; }
+        </style>
+    {% endif %}
+    {% block admin_extra_css %}
+        <style>
+            .chart-container { position: relative; height: 350px; width: 100%; }
+            .eco-admin-card { background: white; border-radius: 24px; padding: 2rem; box-shadow: var(--admin-shadow); }
+        </style>
+    {% endblock %}
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if user.profile.role != 'admin' %}
+        {% include "scrapp/_eco_impact_partial.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block content_unauth %}
+    {% include "scrapp/_eco_impact_partial.html" %}
+{% endblock %}
+
+{% block admin_content %}
+    <div class="mb-5 mt-4">
+        <h1 class="fw-bold h2">Sustainability <span style="color: #c5a07c;">Metrics</span></h1>
+        <p class="text-muted">Real-time environmental impact data for the entire platform.</p>
+    </div>
+
+    <div class="admin-stats-grid mb-5">
+        <div class="stat-card-v2 animate-up">
+            <div class="stat-icon-box bg-green-light"><i class="bi bi-recycle"></i></div>
+            <div class="stat-info">
+                <p>Total Weight Recycled</p>
+                <h3>{{ total_weight }} <small class="fs-6 text-muted">kg</small></h3>
+            </div>
+        </div>
+        <div class="stat-card-v2 animate-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon-box bg-tan-light"><i class="bi bi-cloud-check"></i></div>
+            <div class="stat-info">
+                <p>Total CO₂ Offset</p>
+                <h3>{{ total_co2 }} <small class="fs-6 text-muted">kg</small></h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 animate-up" style="animation-delay: 0.2s;">
+        <div class="col-lg-8">
+            <div class="eco-admin-card">
+                <h5 class="fw-bold mb-4">Impact Distribution by Material</h5>
+                <div class="chart-container">
+                    <canvas id="impactChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="eco-admin-card h-100">
+                <h5 class="fw-bold mb-4">Eco Awareness</h5>
+                <div class="awareness-card small mb-3">
+                    <h6 class="fw-bold mb-1 text-admin-green">Why Recycle Metal?</h6>
+                    <p class="mb-0 text-muted">Recycling aluminum saves 95% of the energy needed for new production.</p>
+                </div>
+                <div class="awareness-card small mb-3">
+                    <h6 class="fw-bold mb-1 text-admin-green">Plastic Facts</h6>
+                    <p class="mb-0 text-muted">Recycling 1 ton of plastic saves roughly 5,774 kWh of energy.</p>
+                </div>
+                <div class="awareness-card small mb-3">
+                    <h6 class="fw-bold mb-1 text-admin-green">E-Waste Crisis</h6>
+                    <p class="mb-0 text-muted">Proper e-waste recycling recovers precious metals safely.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {{ chart_labels|json_script:"chart-labels-data" }}
+    {{ chart_values|json_script:"chart-values-data" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('impactChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                const labels = JSON.parse(document.getElementById('chart-labels-data').textContent);
+                const values = JSON.parse(document.getElementById('chart-values-data').textContent);
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'KGs Recycled',
+                            data: values,
+                            backgroundColor: 'rgba(76, 175, 80, 0.6)',
+                            borderColor: '#4CAF50',
+                            borderWidth: 2,
+                            borderRadius: 12,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    {% block admin_extra_js %}{% endblock %}
+{% endblock %}

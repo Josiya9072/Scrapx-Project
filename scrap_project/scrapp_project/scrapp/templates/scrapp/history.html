@@ -1,0 +1,39 @@
+{% extends base_template|default:'base.html' %}
+{% load static %}
+
+{% block title %}My Requests - ScrapMarket{% endblock %}
+{% block admin_title %}All Requests History - ScrapMarket{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/admin_dashboard_modern.css' %}?v=3">
+    <style>
+        .modern-table { min-width: 900px !important; width: 100% !important; border-spacing: 0 12px !important; }
+        .modern-table th, .modern-table td { padding: 1.5rem 1.25rem !important; vertical-align: middle !important; }
+        .status-badge { white-space: nowrap !important; display: inline-block !important; }
+        .table-responsive { overflow-x: auto; padding-bottom: 20px; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if user.profile.role != 'admin' %}
+        <div class="container-fluid py-5">
+            <div class="mb-5">
+                <h1 class="fw-bold h2">Request <span style="color: #c5a07c;">History</span></h1>
+                <p class="text-muted">Track your active and past scrap pickup requests.</p>
+            </div>
+            {% include "scrapp/includes/_history_table.html" %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block admin_content %}
+    <div class="mb-5 mt-4">
+        <h1 class="fw-bold h2">System <span style="color: #c5a07c;">History</span></h1>
+        <p class="text-muted">Consolidated view of all platform transactions and requests.</p>
+    </div>
+    
+    <div class="table-section animate-up">
+        {% include "scrapp/includes/_history_table.html" %}
+    </div>
+{% endblock %}

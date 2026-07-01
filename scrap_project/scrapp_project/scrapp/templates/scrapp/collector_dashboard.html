@@ -1,0 +1,628 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Collector Portal - ScrapMarket{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard_modern.css' %}?v=5">
+<style>
+    /* Collector Specific Dashboard Styles */
+    .collector-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+    .c-stat-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .c-stat-card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    }
+    .c-stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .bg-orange-light { background: #fff3e0; color: #ef6c00; }
+    .bg-blue-light { background: #e3f2fd; color: #1565c0; }
+    .bg-green-light { background: #e8f5e9; color: #2e7d32; }
+    .bg-tan-light { background: #fdf5e6; color: #8b4513; }
+
+    /* Custom Table Section */
+    .modern-section {
+        background: white;
+        border-radius: 28px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+        margin-bottom: 2.5rem;
+    }
+    
+    .section-title-v2 {
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    /* Analytics Styling */
+    .analytics-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        height: 100%;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+    }
+    
+    .progress-ring-container {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .progress-text {
+        position: absolute;
+        text-align: center;
+    }
+    
+    /* Star Rating */
+    .review-stars { color: #ffc107; font-size: 0.85rem; }
+    .review-stars-muted { color: #e0e0e0; font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Area -->
+    <div class="mb-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="animate-up">
+            <h1 class="fw-bold h2 mb-1">Collector <span style="color: #c5a07c;">Portal</span></h1>
+            <p class="text-muted mb-0">Manage your routes, pickups, and track your performance.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3 bg-white p-2 px-3 rounded-pill shadow-sm animate-up">
+            <div class="bg-success rounded-circle" style="width: 10px; height: 10px;"></div>
+            <span class="small fw-bold">Status: Online</span>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="collector-stats-grid animate-up">
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-orange-light"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">New Assignments</small>
+                <h3 class="mb-0 fw-bold">{{ new_assignments.count }}</h3>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-blue-light"><i class="bi bi-truck"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Active Jobs</small>
+                <h3 class="mb-0 fw-bold">{{ assigned_jobs.count }}</h3>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-green-light"><i class="bi bi-check2-all"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Completed Total</small>
+                <h3 class="mb-0 fw-bold">{{ completed_jobs_count }}</h3>
+            </div>
+        </div>
+        <div class="c-stat-card">
+            <div class="c-stat-icon bg-tan-light"><i class="bi bi-wallet2"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Total Earnings</small>
+                <h3 class="mb-0 fw-bold">₹{{ total_earnings|floatformat:0 }}</h3>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Job Sections -->
+    <div class="row">
+        <!-- New Tasks -->
+        <div class="col-12">
+            <div class="modern-section animate-up">
+                <div class="section-title-v2">
+                    <i class="bi bi-bell-fill text-warning"></i>
+                    New Task Assignments
+                </div>
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th class="px-4">Customer</th>
+                                <th class="px-4">Category</th>
+                                <th class="px-4">Pickup Address</th>
+                                <th class="px-4">Scheduled For</th>
+                                <th class="px-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in new_assignments %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-light rounded-circle p-2 px-3"><i class="bi bi-person text-muted"></i></div>
+                                        <div>
+                                            <span class="fw-bold d-block">{{ job.customer.username|capfirst }}</span>
+                                            <small class="text-muted"><i class="bi bi-telephone"></i> {{ job.customer.profile.phone|default:"No phone" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% with items=job.items.all %}
+                                            {% if items %}
+                                                {% if items.first.image %}
+                                                    <a href="{{ items.first.image.url }}" target="_blank"><img src="{{ items.first.image.url }}" class="rounded-3" style="width: 35px; height: 35px; object-fit: cover;"></a>
+                                                {% endif %}
+                                                <div class="d-flex flex-column">
+                                                    <span class="fw-semibold">
+                                                        {% for item in items|slice:":2" %}
+                                                            {{ item.category.name }}{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                        {% if items.count > 2 %}...{% endif %}
+                                                    </span>
+                                                    <small class="text-muted">{{ items.count }} items</small>
+                                                </div>
+                                            {% else %}
+                                                {% if job.image %}
+                                                    <a href="{{ job.image.url }}" target="_blank"><img src="{{ job.image.url }}" class="rounded-3" style="width: 35px; height: 35px; object-fit: cover;"></a>
+                                                {% endif %}
+                                                <span class="fw-semibold">{{ job.category.name }}</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex flex-column gap-1">
+                                        <small class="text-muted text-wrap" style="max-width: 200px;">{{ job.address }}</small>
+                                        {% if job.latitude and job.longitude %}
+                                        <a href="https://www.google.com/maps/search/?api=1&query={{ job.latitude }},{{ job.longitude }}" target="_blank" class="text-primary small text-decoration-none fw-bold">
+                                            <i class="bi bi-geo-alt-fill"></i> G-Maps
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold small">{% if job.pickup_date %}{{ job.pickup_date|date:"M d, Y" }}{% else %}Anytime{% endif %}</span>
+                                        <small class="text-muted">{{ job.get_preferred_time_display }}</small>
+                                    </div>
+                                </td>
+                                <td class="px-4 text-center">
+                                    <a href="{% url 'accept_request' job.pk %}" class="btn btn-sm btn-green px-4 rounded-pill">Accept Job</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-5 text-muted">No new jobs assigned.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="col-12">
+            <div class="modern-section animate-up">
+                <div class="section-title-v2">
+                    <i class="bi bi-truck text-primary"></i>
+                    Active Deliveries in Progress
+                </div>
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th class="px-4">Customer</th>
+                                <th class="px-4">Details</th>
+                                <th class="px-4">Route Address</th>
+                                <th class="px-4">Schedule</th>
+                                <th class="px-4 text-center">Operation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in assigned_jobs %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-light rounded-circle p-2 px-3"><i class="bi bi-person text-muted"></i></div>
+                                        <div>
+                                            <span class="fw-bold d-block">{{ job.customer.username|capfirst }}</span>
+                                            <small class="text-muted"><i class="bi bi-telephone"></i> {{ job.customer.profile.phone|default:"No phone" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold">{{ job.total_weight }} kg</span>
+                                        <span class="badge bg-light text-muted border" style="font-size: 10px; width: fit-content;">
+                                            {% with items=job.items.all %}
+                                                {% if items %}
+                                                    {% for item in items %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                                {% else %}
+                                                    {{ job.category.name }}
+                                                {% endif %}
+                                            {% endwith %}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex flex-column gap-1">
+                                        <small class="text-muted text-wrap" style="max-width: 250px;">{{ job.address }}</small>
+                                        {% if job.latitude and job.longitude %}
+                                        <a href="https://www.google.com/maps/search/?api=1&query={{ job.latitude }},{{ job.longitude }}" target="_blank" class="text-primary small text-decoration-none fw-bold">
+                                            <i class="bi bi-geo-alt-fill"></i> View Route
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold small">{{ job.pickup_date|date:"M d, Y"|default:"Asap" }}</span>
+                                        <small class="text-muted">{{ job.get_preferred_time_display }}</small>
+                                    </div>
+                                </td>
+                                <td class="px-4 text-center">
+                                    <button class="btn btn-sm btn-dark px-4 rounded-pill" style="background-color: #2d1e18;" 
+                                            data-bs-toggle="modal" data-bs-target="#verifyWeightModal{{ job.pk }}">
+                                        Verify & Complete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-5 text-muted">No active jobs.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Recently Completed Jobs -->
+        <div class="col-12">
+            <div class="modern-section animate-up">
+                <div class="section-title-v2">
+                    <i class="bi bi-check2-all text-success"></i>
+                    Recently Completed Jobs
+                    <span class="badge bg-success ms-2 rounded-pill" style="font-size: 12px;">{{ completed_jobs_count }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th class="px-4">Customer</th>
+                                <th class="px-4">Category</th>
+                                <th class="px-4">Weight</th>
+                                <th class="px-4">Date</th>
+                                <th class="px-4">Amount</th>
+                                <th class="px-4 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in completed_jobs %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-success-subtle rounded-circle p-2 px-3"><i class="bi bi-person text-success"></i></div>
+                                        <div>
+                                            <span class="fw-bold d-block">{{ job.customer.username|capfirst }}</span>
+                                            <small class="text-muted"><i class="bi bi-telephone"></i> {{ job.customer.profile.phone|default:"No phone" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <span class="fw-semibold">
+                                        {% with items=job.items.all %}
+                                            {% if items %}
+                                                {% for item in items|slice:":2" %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                                {% if items.count > 2 %}...{% endif %}
+                                            {% else %}
+                                                {{ job.category.name }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </span>
+                                </td>
+                                <td class="px-4 fw-bold">{{ job.total_weight }} kg</td>
+                                <td class="px-4 text-muted small">{{ job.created_at|date:"M d, Y" }}</td>
+                                <td class="px-4 fw-bold text-success">₹{{ job.total_price|floatformat:2 }}</td>
+                                <td class="px-4 text-center">
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle me-1"></i>Completed
+                                        {% if job.is_paid %}<i class="bi bi-cash-coin ms-1 text-success"></i>{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-5 text-muted">No completed jobs yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'history' %}" class="btn btn-sm btn-light rounded-pill px-4 border small">View All History</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Earnings -->
+        <div class="col-12">
+            <div class="modern-section animate-up">
+                <div class="section-title-v2">
+                    <i class="bi bi-currency-dollar text-success"></i>
+                    Recent Paycheck History
+                </div>
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th class="px-4">Completion Date</th>
+                                <th class="px-4">Material</th>
+                                <th class="px-4">Weight</th>
+                                <th class="px-4">Commission Earned</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for history in recent_earnings %}
+                            <tr>
+                                <td class="px-4 text-muted small">{{ history.completed_at|date:"M d, Y" }}</td>
+                                <td class="px-4">
+                                    <span class="fw-semibold">
+                                        {% with items=history.request.items.all %}
+                                            {% if items %}
+                                                {% for item in items|slice:":2" %}{{ item.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                                {% if items.count > 2 %}...{% endif %}
+                                            {% else %}
+                                                {{ history.request.category.name }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </span>
+                                </td>
+                                <td class="px-4">{{ history.request.total_weight }} kg</td>
+                                <td class="px-4 fw-bold text-success">₹{{ history.earnings|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-5 text-muted">No earnings yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'history' %}" class="btn btn-sm btn-light rounded-pill px-4 border small">View Full History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4">
+            <div class="analytics-card text-center d-flex flex-column align-items-center justify-content-center animate-up">
+                <h5 class="fw-bold mb-4">Daily Pickup Goal</h5>
+                <div class="progress-ring-container">
+                    <svg width="180" height="180" viewBox="0 0 160 160">
+                        <circle cx="80" cy="80" r="70" fill="none" stroke="#f8f9fa" stroke-width="12"></circle>
+                        <circle cx="80" cy="80" r="70" fill="none" stroke="#4CAF50" stroke-width="12" 
+                                stroke-dasharray="440" stroke-dashoffset="{{ dash_offset }}" 
+                                stroke-linecap="round" style="transition: stroke-dashoffset 1s ease-out; transform: rotate(-90deg); transform-origin: 50% 50%;">
+                        </circle>
+                    </svg>
+                    <div class="progress-text">
+                        <h2 class="fw-bold mb-0">{{ today_completed }}</h2>
+                        <span class="text-muted small">/ {{ daily_goal }} jobs</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="badge bg-green-light rounded-pill px-3 py-2 fw-bold" style="font-size: 13px;">
+                        {{ progress_percentage }}% Completion
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="analytics-card animate-up">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Earnings Trends</h5>
+                    <div class="{% if earnings_delta >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold small">
+                        <i class="bi {% if earnings_delta >= 0 %}bi-arrow-up{% else %}bi-arrow-down{% endif %}"></i>
+                        {% if earnings_delta >= 0 %}+{% endif %}₹{{ earnings_delta|floatformat:0 }} vs last week
+                    </div>
+                </div>
+                <div style="height: 250px;">
+                    <canvas id="earningsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="analytics-card text-center p-5 animate-up">
+                <small class="text-muted text-uppercase fw-bold" style="letter-spacing: 1px;">Reputation Score</small>
+                <h1 class="display-3 fw-bold my-3">{{ avg_rating }}</h1>
+                <div class="review-stars mb-3">
+                    {% for i in "12345"|make_list %}
+                        <i class="bi bi-star-fill {% if forloop.counter <= avg_rating|floatformat:0 %}review-stars{% else %}review-stars-muted{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <p class="text-muted small mb-0">Keep providing 5-star service!</p>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="analytics-card animate-up">
+                <h5 class="fw-bold mb-4">Recent Feedback</h5>
+                <div class="feedback-list">
+                    {% for review in recent_reviews %}
+                    <div class="d-flex gap-3 mb-4 pb-3 border-bottom last-child-mb-0">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; min-width: 50px;">
+                            <i class="bi bi-person-fill text-muted fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <span class="fw-bold">{{ review.customer.username|capfirst }}</span>
+                                <div class="review-stars">
+                                    {% for i in "12345"|make_list %}<i class="bi bi-star-fill {% if forloop.counter <= review.rating %}review-stars{% else %}review-stars-muted{% endif %}"></i>{% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-0">{{ review.feedback|default:"Satisfied with the pickup service." }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-chat-heart text-muted display-4"></i>
+                        <p class="text-muted mt-3">No reviews yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for job in assigned_jobs %}
+    <!-- Weight Verification Modal -->
+    <div class="modal fade" id="verifyWeightModal{{ job.pk }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-bottom p-4">
+                    <h5 class="modal-title fw-bold">Verify <span style="color: #c5a07c;">Weights</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{% url 'complete_request' job.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="modal-body p-4 text-start">
+                        <p class="text-muted small mb-4">Please verify the actual weight for each item collected from <strong>{{ job.customer.username }}</strong>. This will determine the final earnings.</p>
+                        
+                        <div class="space-y-3">
+                            {% with items=job.items.all %}
+                                {% if items %}
+                                    {% for item in items %}
+                                    <div class="p-3 bg-light rounded-3 border mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold">{{ item.category.name }}</span>
+                                            <span class="badge bg-secondary rounded-pill">Cust: {{ item.weight }} kg</span>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-scale"></i></span>
+                                            <input type="number" step="0.01" name="weight_{{ item.id }}" class="form-control border-start-0" 
+                                                   value="{{ item.weight }}" required placeholder="Enter actual weight">
+                                            <span class="input-group-text bg-white">kg</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <!-- Fallback for legacy requests -->
+                                    <div class="p-3 bg-light rounded-3 border mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold">{{ job.category.name }}</span>
+                                            <span class="badge bg-secondary rounded-pill">Cust: {{ job.weight }} kg</span>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-scale"></i></span>
+                                            <input type="number" step="0.01" name="legacy_weight" class="form-control border-start-0" 
+                                                   value="{{ job.weight }}" required placeholder="Enter actual weight">
+                                            <span class="input-group-text bg-white">kg</span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-dark rounded-pill px-4" style="background-color: #2d1e18;">Confirm & Complete Pickup</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ chart_days|json_script:"chart-days-data" }}
+{{ chart_earnings|json_script:"chart-earnings-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const earningsCtx = document.getElementById('earningsChart').getContext('2d');
+        const earningsLabels = JSON.parse(document.getElementById('chart-days-data').textContent);
+        const earningsData = JSON.parse(document.getElementById('chart-earnings-data').textContent);
+
+        new Chart(earningsCtx, {
+            type: 'line',
+            data: {
+                labels: earningsLabels,
+                datasets: [{
+                    label: 'Daily Revenue',
+                    data: earningsData,
+                    borderColor: '#4CAF50',
+                    backgroundColor: 'rgba(76, 175, 80, 0.08)',
+                    borderWidth: 4,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#4CAF50',
+                    pointBorderWidth: 3,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (value) { return '₹' + value; },
+                            font: { weight: '600', size: 11 }
+                        },
+                        grid: { color: 'rgba(0,0,0,0.03)', drawBorder: false }
+                    },
+                    x: {
+                        ticks: { font: { weight: '600', size: 11 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#2d1e18',
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 14, weight: 'bold' },
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: false,
+                        callbacks: {
+                            label: function (context) { return ' Revenue: ₹' + context.parsed.y; }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

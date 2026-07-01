@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Sell Scrap - ScrapMarket{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mx-auto" style="max-width: 800px;">
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle mb-3"
+            style="width: 80px; height: 80px;">
+            <i class="bi bi-recycle text-primary fs-1"></i>
+        </div>
+        <h2 class="fw-bold">Sell Your <span style="color: #c5a07c;">Scrap</span></h2>
+        <p class="text-muted">Turn your clutter into cash. Fill out the details below to schedule a pickup.</p>
+        
+        {% if form.errors or formset.errors %}
+        <div class="alert alert-danger rounded-4 text-start mt-4">
+            <h6 class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Please fix the following errors:</h6>
+            <ul class="mb-0 small">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+                
+                {% for item_form in formset %}
+                    {% if item_form.errors %}
+                        <li><strong>Item #{{ forloop.counter }}:</strong> 
+                            {% for field in item_form %}
+                                {% for error in field.errors %}
+                                    {{ field.label }}: {{ error }} 
+                                {% endfor %}
+                            {% endfor %}
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% for error in formset.non_form_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="request-form">
+        {% csrf_token %}
+        {{ form.latitude.as_hidden }}
+        {{ form.longitude.as_hidden }}
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2">1. Items to Sell</h5>
+        
+        <div id="items-container">
+            {{ formset.management_form }}
+            {% for item_form in formset %}
+            <div class="item-row border rounded-3 p-3 mb-4 bg-light shadow-sm position-relative">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="small fw-bold text-muted mb-1">Scrap Category</label>
+                        {{ item_form.category }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-muted mb-1">Weight (kg)</label>
+                        {{ item_form.weight }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted mb-1">Photo (Optional)</label>
+                        {{ item_form.image }}
+                    </div>
+                </div>
+                <div class="position-absolute top-0 start-0 translate-middle-y ms-3">
+                    <span class="badge bg-secondary rounded-pill">Item #{{ forloop.counter }}</span>
+                </div>
+                {% if formset.can_delete %}
+                <div class="mt-2 text-end">
+                    <div class="form-check d-inline-block">
+                        {{ item_form.DELETE }}
+                        <label class="form-check-label small text-danger" for="{{ item_form.DELETE.id_for_label }}">
+                            Remove
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mb-5">
+            <button type="button" id="add-item" class="btn btn-outline-primary rounded-pill">
+                <i class="bi bi-plus-circle-fill"></i> Add Another Scrap Type
+            </button>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2">2. Pickup Details</h5>
+
+        <div class="mb-4">
+            <label class="small fw-bold text-muted mb-2">Pickup Address</label>
+            {{ form.address }}
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="form-text small mb-0">Provide the exact location for our collector.</div>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="getLocation()"><i
+                        class="bi bi-geo-alt-fill"></i> Use My GPS</button>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <label class="small fw-bold text-muted mb-2">Pickup Date</label>
+                {{ form.pickup_date }}
+            </div>
+            <div class="col-md-6">
+                <label class="small fw-bold text-muted mb-2">Time Slot</label>
+                {{ form.preferred_time }}
+            </div>
+        </div>
+
+        <div class="d-grid gap-3 d-md-flex justify-content-center">
+            <button type="submit" class="btn btn-hero-secondary px-5 py-3 rounded-pill">
+                Schedule Pickup Now
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-light px-5 py-3 rounded-pill text-decoration-none">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Empty form template for JS -->
+<div id="empty-form" class="d-none">
+    <div class="item-row border rounded-3 p-3 mb-4 bg-light shadow-sm position-relative">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="small fw-bold text-muted mb-1">Scrap Category</label>
+                {{ formset.empty_form.category }}
+            </div>
+            <div class="col-md-3">
+                <label class="small fw-bold text-muted mb-1">Weight (kg)</label>
+                {{ formset.empty_form.weight }}
+            </div>
+            <div class="col-md-4">
+                <label class="small fw-bold text-muted mb-1">Photo (Optional)</label>
+                {{ formset.empty_form.image }}
+            </div>
+        </div>
+        <div class="position-absolute top-0 start-0 translate-middle-y ms-3">
+            <span class="badge bg-primary rounded-pill">New Item</span>
+        </div>
+        <div class="mt-2 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger border-0 remove-item-btn">
+                <i class="bi bi-trash"></i> Remove
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                document.getElementById('id_latitude').value = pos.coords.latitude;
+                document.getElementById('id_longitude').value = pos.coords.longitude;
+                alert("Location captured! 📍");
+            });
+        }
+    }
+
+    // Dynamic Formset JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        const addItemBtn = document.getElementById('add-item');
+        const container = document.getElementById('items-container');
+        const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+        const emptyFormHtml = document.getElementById('empty-form').innerHTML;
+
+        addItemBtn.addEventListener('click', function() {
+            const formCount = parseInt(totalForms.value);
+            const newFormHtml = emptyFormHtml.replace(/__prefix__/g, formCount);
+            
+            const newFormDiv = document.createElement('div');
+            newFormDiv.innerHTML = newFormHtml;
+            container.appendChild(newFormDiv.firstElementChild);
+            
+            totalForms.value = formCount + 1;
+        });
+
+        container.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-item-btn') || e.target.parentElement.classList.contains('remove-item-btn')) {
+                const row = e.target.closest('.item-row');
+                row.remove();
+                // Optional: decrease totalForms.value or just leave it (Django handles gaps if indices are correct)
+                // Actually, decreasing and re-indexing is better but complex. 
+                // For now, removing the DOM element is enough as long as at least one remains or empty ones are allowed.
+            }
+        });
+    });
+</script>
+{% endblock %}

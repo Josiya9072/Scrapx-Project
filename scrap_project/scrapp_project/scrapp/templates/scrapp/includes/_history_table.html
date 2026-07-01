@@ -1,0 +1,100 @@
+<div class="table-responsive">
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th class="px-4">ID</th>
+                <th class="px-4">Material</th>
+                <th class="px-4">Weight</th>
+                <th class="px-4">Status</th>
+                <th class="px-4">Payment</th>
+                <th class="px-4">Pickup Date</th>
+                <th class="px-4">{% if user.profile.role == 'customer' %}Collector{% else %}Customer{% endif %}</th>
+                <th class="px-4">Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in history %}
+            <tr>
+                <td class="px-4"><span class="fw-bold text-muted small">#{{ item.id }}</span></td>
+                <td class="px-4">
+                    <div class="d-flex align-items-center gap-2">
+                        {% with items=item.items.all %}
+                            {% if items %}
+                                {% if items.first.image %}
+                                    <a href="{{ items.first.image.url }}" target="_blank">
+                                        <img src="{{ items.first.image.url }}" alt="Scrap" class="rounded" style="width: 32px; height: 32px; object-fit: cover;">
+                                    </a>
+                                {% else %}
+                                    <i class="bi bi-recycle text-muted"></i>
+                                {% endif %}
+                                <span class="fw-semibold">
+                                    {% for subitem in items|slice:":2" %}{{ subitem.category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    {% if items.count > 2 %}...{% endif %}
+                                </span>
+                            {% else %}
+                                {% if item.image %}
+                                    <a href="{{ item.image.url }}" target="_blank">
+                                        <img src="{{ item.image.url }}" alt="Scrap" class="rounded" style="width: 32px; height: 32px; object-fit: cover;">
+                                    </a>
+                                {% else %}
+                                    <i class="bi bi-recycle text-muted"></i>
+                                {% endif %}
+                                <span class="fw-semibold">{{ item.category.name }}</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </td>
+                <td class="px-4"><span class="fw-bold">{{ item.total_weight }} <small>kg</small></span></td>
+                <td class="px-4">
+                    <span class="status-badge 
+                        {% if item.status == 'pending' %}status-pending
+                        {% elif item.status == 'accepted' %}status-accepted
+                        {% else %}status-completed{% endif %}">
+                        {{ item.status|capfirst }}
+                    </span>
+                </td>
+                <td class="px-4">
+                    <div class="d-flex flex-column gap-1">
+                        {% if item.status == 'completed' %}
+                            <span class="status-badge {% if item.is_paid %}status-paid{% else %}bg-danger text-white{% endif %}" style="font-size: 0.65rem; width: fit-content;">
+                                {% if item.is_paid %}Paid{% else %}Unpaid{% endif %}
+                            </span>
+                            <span class="fw-bold text-dark mt-1">₹{{ item.total_price|floatformat:2 }}</span>
+                            {% if item.is_paid %}
+                                <a href="{% url 'view_invoice' item.id %}" target="_blank" class="text-accent-tan small fw-bold text-decoration-none mt-1">
+                                    <i class="bi bi-file-earmark-text"></i> View Bill
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">---</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td class="px-4">
+                    <div class="d-flex flex-column gap-1">
+                        <span class="fw-bold small text-dark">
+                            {% if item.pickup_date %}{{ item.pickup_date|date:"M d, Y" }}{% else %}Not set{% endif %}
+                        </span>
+                        <small class="text-muted" style="font-size: 0.7rem;">{{ item.get_preferred_time_display }}</small>
+                    </div>
+                </td>
+                <td class="px-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-light rounded-circle p-1 px-2"><i class="bi bi-person text-muted"></i></div>
+                        <span class="small fw-semibold">
+                            {% if user.profile.role == 'customer' %}
+                                {{ item.assigned_collector.username|default:"Assigning..." }}
+                            {% else %}
+                                {{ item.customer.username }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </td>
+                <td class="px-4"><small class="text-muted">{{ item.created_at|date:"M d" }}</small></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center py-5 text-muted">No history found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
